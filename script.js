@@ -712,7 +712,10 @@ async function openPlayer(id, type, skipPush = false) {
     // Panels Setup
     const rightPanel = document.getElementById('episode-panel');
     const bottomDetails = document.querySelector('.media-details-box');
-    if (rightPanel) rightPanel.innerHTML = '';
+    if (rightPanel) {
+        rightPanel.innerHTML = '';
+        rightPanel.classList.toggle('movie-mode', type === 'movie');
+    }
     if (bottomDetails) bottomDetails.innerHTML = '';
 
     if (type === 'movie') {

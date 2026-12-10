@@ -1215,6 +1215,22 @@ body.light-mode .logo .nav-text {
     box-shadow: var(--shadow-md);
 }
 
+.player-right.movie-mode {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+}
+
+.player-right.movie-mode .movie-sidebar {
+    margin-top: 0;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+}
+
 .ep-header {
     padding: 16px 20px;
     border-bottom: 1px solid var(--border-color);
@@ -2007,6 +2023,12 @@ body.light-mode .player-right {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
 }
 
+body.light-mode .player-right.movie-mode {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
 body.light-mode .ep-header {
     background: #f8fafc;
     border-bottom-color: rgba(0, 0, 0, 0.08);
@@ -2257,6 +2279,12 @@ body.light-mode #search-title {
         position: static;
     }
 
+    .player-right.movie-mode,
+    .player-right.movie-mode .movie-sidebar {
+        max-height: none;
+        overflow: visible;
+    }
+
     #player-recommendations {
         grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
     }
@@ -2405,6 +2433,22 @@ body.light-mode #search-title {
 
     .legal-grid {
         grid-template-columns: 1fr;
+    }
+
+    .movie-sidebar,
+    .tv-details-card {
+        padding: 18px;
+    }
+
+    .sidebar-buttons {
+        gap: 8px;
+    }
+
+    .s-btn {
+        padding: 10px 8px;
+        font-size: 12px;
+        gap: 6px;
+        white-space: nowrap;
     }
 
     /* Mobile Bottom Navigation Bar (Frosted Glass) */
