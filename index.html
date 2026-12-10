@@ -702,6 +702,7 @@
 
         if (id && /Android/i.test(navigator.userAgent)) {
             const banner = document.createElement('div');
+            banner.id = 'android-app-banner';
             banner.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:99999;background:linear-gradient(135deg, #e50914, #b91c1c);color:#fff;padding:12px 28px;border-radius:30px;font-weight:700;box-shadow:0 8px 30px rgba(229,9,20,0.6);display:flex;align-items:center;gap:10px;cursor:pointer;font-family:'Outfit',sans-serif;";
             banner.innerHTML = `<i class="fab fa-android"></i> <span>Watch in StreameX App</span>`;
             banner.onclick = function() {
@@ -711,9 +712,6 @@
         }
     })();
     </script>
-
-    <!-- AD NETWORK GLOBAL UNIT (SOCIAL BAR; POPUNDER IS FREQUENCY-CAPPED IN SCRIPT.JS) -->
-    <script data-cfasync="false" src="https://bancadeltempoidea.org/14/72625737bd9c3a4d78318232f877453a"></script>
 </body>
 
 </html>

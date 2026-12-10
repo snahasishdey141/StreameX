@@ -137,8 +137,9 @@ document.addEventListener('DOMContentLoaded', () => {
         addFallbackSettings();
     });
 
-    // 3. Load Popunder only when frequency cap cooldown has elapsed
+    // 3. Load Popunder & Social Bar only when frequency cap cooldowns have elapsed
     initPopunderWithCap();
+    initSocialBarWithCap();
 });
 
 // --- BROWSER BACK BUTTON LISTENER ---
@@ -284,6 +285,7 @@ function router(viewName) {
     document.querySelectorAll('.b-nav-item').forEach(el => el.classList.remove('active'));
 
     if (viewName !== 'player') {
+        document.body.classList.remove('player-active');
         document.getElementById('iframe-box').innerHTML = '';
     }
 
@@ -645,6 +647,7 @@ async function openPlayer(id, type, skipPush = false) {
 
     document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
     document.getElementById('view-player').classList.add('active');
+    document.body.classList.add('player-active');
     window.scrollTo(0, 0);
     const mainContent = document.querySelector('.main-content');
     if (mainContent) mainContent.scrollTop = 0;
@@ -1267,7 +1270,60 @@ function updateHistory(serverIdx) {
 }
 
 const POPUNDER_SRC = 'https://aarems.org/1/afee0948864f63e68e5ef3ff2997e5d5';
-const POPUNDER_COOLDOWN_MS = 25 * 60 * 1000; // 25 minutes
+const POPUNDER_COOLDOWN_MS = 30 * 60 * 1000; // 30 minutes
+const SOCIALBAR_SRC = 'https://bancadeltempoidea.org/14/72625737bd9c3a4d78318232f877453a';
+const SOCIALBAR_COOLDOWN_MS = 20 * 60 * 1000; // 20 minutes
+const SOCIALBAR_ACTIVE_WINDOW_MS = 45 * 1000; // Stop continuous floating widgets after 45s
+const SMARTLINK_URL = 'https://directyp.org/4/3a992fcf199c5f5b3e233c48d871f3fe';
+const SMARTLINK_COOLDOWN_MS = 30 * 60 * 1000; // 30 minutes
+
+const nativeWindowOpen = window.open.bind(window);
+const nativeAnchorClick = HTMLAnchorElement.prototype.click;
+const nativeAppendChild = Node.prototype.appendChild;
+let allowAppPopup = false;
+let popunderLocked = false;
+let lastSmartlinkTs = 0;
+
+function safeWindowOpen(url, target = '_blank', features = 'noopener,noreferrer') {
+    allowAppPopup = true;
+    try {
+        return nativeWindowOpen(url, target, features);
+    } finally {
+        allowAppPopup = false;
+    }
+}
+
+window.open = function (...args) {
+    if (allowAppPopup) return nativeWindowOpen(...args);
+    if (popunderLocked) return null;
+
+    popunderLocked = true;
+    try {
+        localStorage.setItem('streamex_popunder_ts', String(Date.now()));
+    } catch (e) {}
+    return nativeWindowOpen(...args);
+};
+
+HTMLAnchorElement.prototype.click = function (...args) {
+    if (popunderLocked && !allowAppPopup && this.target === '_blank') {
+        return;
+    }
+    return nativeAnchorClick.apply(this, args);
+};
+
+Node.prototype.appendChild = function (child) {
+    const res = nativeAppendChild.call(this, child);
+    if (popunderLocked && child && child.tagName === 'IFRAME') {
+        try {
+            if (!child.closest('#iframe-box, .ad-slot-banner, .ad-slot-native') && (!child.src || child.src === 'about:blank')) {
+                if (child.contentWindow) {
+                    child.contentWindow.open = () => null;
+                }
+            }
+        } catch (e) {}
+    }
+    return res;
+};
 
 function initPopunderWithCap() {
     let lastTs = 0;
@@ -1276,6 +1332,7 @@ function initPopunderWithCap() {
     } catch (e) {}
 
     if (lastTs && (Date.now() - lastTs) < POPUNDER_COOLDOWN_MS) {
+        popunderLocked = true;
         return;
     }
 
@@ -1283,32 +1340,82 @@ function initPopunderWithCap() {
     script.src = POPUNDER_SRC;
     script.setAttribute('data-cfasync', 'false');
     script.async = true;
-    document.body.appendChild(script);
-
-    const markPopunderTriggered = () => {
-        try {
-            localStorage.setItem('streamex_popunder_ts', String(Date.now()));
-        } catch (e) {}
+    script.onload = () => {
+        // Lock after the first user click completes so SPA clicks never trigger continuous popunders
+        document.addEventListener('click', () => {
+            try {
+                localStorage.setItem('streamex_popunder_ts', String(Date.now()));
+            } catch (e) {}
+            setTimeout(() => {
+                popunderLocked = true;
+            }, 150);
+        }, { once: true, capture: true });
     };
-    document.addEventListener('click', markPopunderTriggered, { once: true, capture: true });
+    document.body.appendChild(script);
 }
 
-const SMARTLINK_URL = 'https://directyp.org/4/3a992fcf199c5f5b3e233c48d871f3fe';
-const SMARTLINK_COOLDOWN_MS = 15 * 60 * 1000;
-let lastSmartlinkTs = 0;
+const KNOWN_BODY_ELEMENT_IDS = new Set([
+    'mobile-menu-overlay',
+    'connection-status',
+    'android-app-banner'
+]);
+
+function cleanupInjectedOverlays() {
+    Array.from(document.body.children).forEach((el) => {
+        const tag = el.tagName;
+        if (tag === 'ASIDE' || tag === 'MAIN' || tag === 'NAV' || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK') return;
+        if (KNOWN_BODY_ELEMENT_IDS.has(el.id) || el.classList.contains('toast-container')) return;
+        el.remove();
+    });
+}
+
+function initSocialBarWithCap() {
+    // Do not load Social Bar if the user opened directly into the video player
+    if (document.body.classList.contains('player-active')) return;
+
+    let lastTs = 0;
+    try {
+        lastTs = Number(localStorage.getItem('streamex_socialbar_ts') || 0);
+    } catch (e) {}
+
+    if (lastTs && (Date.now() - lastTs) < SOCIALBAR_COOLDOWN_MS) {
+        return;
+    }
+
+    setTimeout(() => {
+        if (document.body.classList.contains('player-active')) return;
+
+        try {
+            localStorage.setItem('streamex_socialbar_ts', String(Date.now()));
+        } catch (e) {}
+
+        const script = document.createElement('script');
+        script.src = SOCIALBAR_SRC;
+        script.setAttribute('data-cfasync', 'false');
+        script.async = true;
+        document.body.appendChild(script);
+
+        // Stop continuous Social Bar popups after one brief display window
+        setTimeout(() => {
+            cleanupInjectedOverlays();
+            const observer = new MutationObserver(() => cleanupInjectedOverlays());
+            observer.observe(document.body, { childList: true });
+        }, SOCIALBAR_ACTIVE_WINDOW_MS);
+    }, 3000);
+}
 
 async function downloadContent() {
     const now = Date.now();
     try {
-        lastSmartlinkTs = Number(sessionStorage.getItem('streamex_smartlink_ts') || lastSmartlinkTs);
+        lastSmartlinkTs = Number(localStorage.getItem('streamex_smartlink_ts') || lastSmartlinkTs);
     } catch (e) {}
 
     if (!lastSmartlinkTs || (now - lastSmartlinkTs) >= SMARTLINK_COOLDOWN_MS) {
         lastSmartlinkTs = now;
         try {
-            sessionStorage.setItem('streamex_smartlink_ts', String(now));
+            localStorage.setItem('streamex_smartlink_ts', String(now));
         } catch (e) {}
-        window.open(SMARTLINK_URL, '_blank', 'noopener,noreferrer');
+        safeWindowOpen(SMARTLINK_URL);
         showToast("Sponsored link opened — click Download again for direct link", "info");
         return;
     }
@@ -1337,7 +1444,7 @@ async function downloadContent() {
         await fetch(primaryUrl, { method: 'HEAD', mode: 'no-cors' });
 
         // If the ping succeeds, open the primary link
-        window.open(primaryUrl, '_blank');
+        safeWindowOpen(primaryUrl);
 
         // Show the manual fallback toast in case of a 404
         setTimeout(() => {
@@ -1349,13 +1456,14 @@ async function downloadContent() {
         console.warn("Primary download server is unreachable, switching to fallback.", error);
 
         showToast("Primary server down. Opening Fallback...", "success");
-        window.open(fallbackUrl, '_blank');
+        safeWindowOpen(fallbackUrl);
     }
 }
 
 function restoreLastState() {
     // 1. Hide Player
     document.getElementById('view-player').classList.remove('active');
+    document.body.classList.remove('player-active');
     document.getElementById('iframe-box').innerHTML = '';
 
     // 2. Check if we had a search query
