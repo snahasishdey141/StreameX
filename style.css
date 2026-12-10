@@ -1531,6 +1531,46 @@ body.light-mode .logo .nav-text {
     padding-top: 18px;
 }
 
+/* --- AD PLACEMENTS --- */
+.ad-slot-native {
+    margin: 28px 0 12px;
+    width: 100%;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.ad-slot-banner {
+    margin: 28px auto 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.ad-banner-desktop {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.ad-banner-mobile {
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+@media (max-width: 1059px) {
+    .ad-banner-desktop {
+        display: none;
+    }
+
+    .ad-banner-mobile {
+        display: flex;
+    }
+}
+
 /* --- SETTINGS PAGE (BENTO GRID DESIGN) --- */
 .settings-card {
     background: var(--bg-surface);

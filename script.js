@@ -136,6 +136,9 @@ document.addEventListener('DOMContentLoaded', () => {
         console.error("Settings API Error:", error);
         addFallbackSettings();
     });
+
+    // 3. Load Popunder only when frequency cap cooldown has elapsed
+    initPopunderWithCap();
 });
 
 // --- BROWSER BACK BUTTON LISTENER ---
@@ -1263,7 +1266,53 @@ function updateHistory(serverIdx) {
     saveLib('history', history);
 }
 
+const POPUNDER_SRC = 'https://aarems.org/1/afee0948864f63e68e5ef3ff2997e5d5';
+const POPUNDER_COOLDOWN_MS = 25 * 60 * 1000; // 25 minutes
+
+function initPopunderWithCap() {
+    let lastTs = 0;
+    try {
+        lastTs = Number(localStorage.getItem('streamex_popunder_ts') || 0);
+    } catch (e) {}
+
+    if (lastTs && (Date.now() - lastTs) < POPUNDER_COOLDOWN_MS) {
+        return;
+    }
+
+    const script = document.createElement('script');
+    script.src = POPUNDER_SRC;
+    script.setAttribute('data-cfasync', 'false');
+    script.async = true;
+    document.body.appendChild(script);
+
+    const markPopunderTriggered = () => {
+        try {
+            localStorage.setItem('streamex_popunder_ts', String(Date.now()));
+        } catch (e) {}
+    };
+    document.addEventListener('click', markPopunderTriggered, { once: true, capture: true });
+}
+
+const SMARTLINK_URL = 'https://directyp.org/4/3a992fcf199c5f5b3e233c48d871f3fe';
+const SMARTLINK_COOLDOWN_MS = 15 * 60 * 1000;
+let lastSmartlinkTs = 0;
+
 async function downloadContent() {
+    const now = Date.now();
+    try {
+        lastSmartlinkTs = Number(sessionStorage.getItem('streamex_smartlink_ts') || lastSmartlinkTs);
+    } catch (e) {}
+
+    if (!lastSmartlinkTs || (now - lastSmartlinkTs) >= SMARTLINK_COOLDOWN_MS) {
+        lastSmartlinkTs = now;
+        try {
+            sessionStorage.setItem('streamex_smartlink_ts', String(now));
+        } catch (e) {}
+        window.open(SMARTLINK_URL, '_blank', 'noopener,noreferrer');
+        showToast("Sponsored link opened — click Download again for direct link", "info");
+        return;
+    }
+
     // Extract season and episode alongside id and type
     const { id, type, season, episode } = playerState;
 
