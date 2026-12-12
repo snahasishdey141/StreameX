@@ -20,7 +20,7 @@
     <meta property="og:site_name" content="StreameX">
     <meta property="og:url" content="https://streamex.pages.dev">
     <meta property="og:title" content="StreameX — Stream Movies, TV Shows & Anime in HD">
-    <meta property="og:description" content="Stream thousands of movies and TV shows in HD for free. No ads, no registration required. StreameX is your ultimate entertainment hub.">
+    <meta property="og:description" content="Stream thousands of movies and TV shows in HD for free. Zero subscription fees. StreameX is your ultimate entertainment hub.">
     <meta property="og:image" content="https://streamex.pages.dev/assets/icon-512.png">
 
     <!-- Twitter Card -->
@@ -134,10 +134,6 @@
                     <span class="nav-text">Download App</span>
                     <span class="live-pulse-dot"></span>
                 </a>
-                <div class="nav-item" onclick="router('adblock')">
-                    <i class="fas fa-shield-alt" style="color: var(--accent-gold);"></i>
-                    <span class="nav-text" style="color: var(--accent-gold); font-weight: 600;">Block Ads</span>
-                </div>
                 <div class="nav-item" onclick="router('settings')">
                     <i class="fas fa-cog"></i>
                     <span class="nav-text">Settings</span>
@@ -237,7 +233,7 @@
 
             <!-- Native Banner Ad Slot -->
             <div class="ad-slot-native" aria-label="Sponsored Content">
-                <script async fetchpriority="high" data-cfasync="false" src="https://bancadeltempoidea.org/21/0c06d398e4c8ef425cdc43e12ef49a5a"></script>
+                <script async fetchpriority="high" data-cfasync="false" src="https://bancadeltempoidea.org/21/0c06d398e4c8ef425cdc43e12ef49a5a" onerror="window.__adScriptBlocked=true"></script>
                 <div id="container-0c06d398e4c8ef425cdc43e12ef49a5a"></div>
             </div>
 
@@ -422,43 +418,6 @@
             </div>
         </div>
 
-        <!-- VIEW: BLOCK ADS (CYBER SECURITY SHIELD) -->
-        <div id="view-adblock" class="page-view">
-            <div class="legal-header" style="text-align: center; padding: 48px 24px;">
-                <i class="fas fa-shield-halved"
-                    style="font-size: 64px; color: var(--accent-gold); margin-bottom: 20px; filter: drop-shadow(0 0 20px rgba(245, 158, 11, 0.4));"></i>
-                <h2 style="color: #ffffff;">Enjoy 100% Ad-Free Streaming</h2>
-                <p style="margin: 0 auto; max-width: 650px; font-size: 15px; color: var(--text-secondary);">
-                    StreameX does not host media directly; external mirror servers embed popup ads to cover bandwidth.
-                    For a clean, uninterrupted cinema experience, we strongly recommend using a reputable ad blocker.
-                </p>
-                <div style="margin-top: 24px;">
-                    <a href="https://chromewebstore.google.com/detail/bgnkhhnnamicmpeenaelnjfhikgbkllg" target="_blank"
-                        rel="noopener noreferrer" class="btn"
-                        style="background: var(--accent-gold); color: #000000; font-weight: 800; font-size: 15px; padding: 14px 32px; box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);">
-                        <i class="fab fa-chrome"></i> Install AdGuard AdBlocker Free
-                    </a>
-                </div>
-            </div>
-
-            <div class="legal-grid">
-                <div class="legal-card">
-                    <div class="legal-title"><i class="fas fa-ban" style="color: #ef4444;"></i> Zero Redirects & Popups</div>
-                    <div class="legal-text">Eliminates unwanted new tabs or ad popups whenever you press Play, Pause, or toggle Fullscreen.</div>
-                </div>
-
-                <div class="legal-card">
-                    <div class="legal-title"><i class="fas fa-bolt" style="color: var(--accent-gold);"></i> Lightning-Fast Buffering</div>
-                    <div class="legal-text">Blocking heavy external tracking scripts reduces network strain and speeds up video start times.</div>
-                </div>
-
-                <div class="legal-card">
-                    <div class="legal-title"><i class="fas fa-user-shield" style="color: var(--accent-emerald);"></i> Enhanced Privacy</div>
-                    <div class="legal-text">Prevents third-party trackers from profiling your viewing preferences across web sessions.</div>
-                </div>
-            </div>
-        </div>
-
         <!-- VIEW: LEGAL / DMCA POLICY -->
         <div id="view-legal" class="page-view">
             <div class="legal-header">
@@ -560,7 +519,7 @@
             <!-- Responsive Banner Ad Slot -->
             <div class="ad-slot-banner" aria-label="Advertisement">
                 <div class="ad-banner-desktop">
-                    <script>
+                    <script data-cfasync="false">
                       atOptions = {
                         'key' : '70148d83b83abb6242bf60d23ac3f5c5',
                         'format' : 'iframe',
@@ -569,10 +528,10 @@
                         'params' : {}
                       };
                     </script>
-                    <script data-cfasync="false" src="https://bancadeltempoidea.org/22/70148d83b83abb6242bf60d23ac3f5c5"></script>
+                    <script data-cfasync="false" src="https://bancadeltempoidea.org/22/70148d83b83abb6242bf60d23ac3f5c5" onerror="window.__adScriptBlocked=true"></script>
                 </div>
                 <div class="ad-banner-mobile">
-                    <script>
+                    <script data-cfasync="false">
                       atOptions = {
                         'key' : '9a6ea1642174cbd305809b51fe04dac5',
                         'format' : 'iframe',
@@ -581,7 +540,7 @@
                         'params' : {}
                       };
                     </script>
-                    <script data-cfasync="false" src="https://bancadeltempoidea.org/22/9a6ea1642174cbd305809b51fe04dac5"></script>
+                    <script data-cfasync="false" src="https://bancadeltempoidea.org/22/9a6ea1642174cbd305809b51fe04dac5" onerror="window.__adScriptBlocked=true"></script>
                 </div>
             </div>
 
@@ -645,9 +604,6 @@
             <div class="m-menu-item" onclick="router('settings'); toggleMobileMenu()">
                 <i class="fas fa-sliders-h" style="color: var(--text-secondary);"></i> Settings
             </div>
-            <div class="m-menu-item" onclick="router('adblock'); toggleMobileMenu()">
-                <i class="fas fa-shield-alt" style="color: var(--accent-gold);"></i> Block Ads
-            </div>
             <div class="m-menu-item" onclick="router('legal'); toggleMobileMenu()">
                 <i class="fas fa-file-contract" style="color: var(--text-muted);"></i> Legal
             </div>
@@ -692,6 +648,27 @@
     <!-- MAIN LOGIC JAVASCRIPT -->
     <script src="script.js" type="module"></script>
     <div id="connection-status" class="connection-toast"></div>
+
+    <!-- ADBLOCK DETECTION MODAL -->
+    <div id="adblock-modal" class="adblock-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="adblock-modal-title">
+        <div class="adblock-modal-card">
+            <div class="adblock-modal-icon">
+                <i class="fas fa-shield-halved"></i>
+            </div>
+            <h2 id="adblock-modal-title">AdBlocker Detected</h2>
+            <p>
+                StreameX stays 100% free thanks to lightweight ads. Please disable your AdBlocker or whitelist this site to continue watching.
+            </p>
+            <div class="adblock-modal-actions">
+                <button class="btn btn-primary" onclick="window.location.reload()">
+                    <i class="fas fa-rotate-right"></i> I've Disabled AdBlock — Retry
+                </button>
+                <button class="btn btn-glass" onclick="closePlayer()">
+                    Back to Browse
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- ANDROID DEEP LINK SMART BANNER -->
     <script>

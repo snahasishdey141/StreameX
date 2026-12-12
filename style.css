@@ -1572,9 +1572,98 @@ body.light-mode .logo .nav-text {
 }
 
 /* Hide any injected floating Social Bar overlays while watching in theater player */
-body.player-active > div:not(#mobile-menu-overlay):not(#connection-status):not(.toast-container):not(#android-app-banner),
+body.player-active > div:not(#mobile-menu-overlay):not(#connection-status):not(.toast-container):not(#android-app-banner):not(#adblock-modal),
 body.player-active > iframe {
     display: none !important;
+}
+
+/* --- ADBLOCK DETECTION MODAL --- */
+.adblock-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    background: rgba(7, 9, 14, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.adblock-modal-overlay.active {
+    display: flex;
+    animation: fadeIn 0.25s ease;
+}
+
+.adblock-modal-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: 32px 28px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+}
+
+.adblock-modal-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    margin: 0 auto 18px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: var(--accent-gold);
+}
+
+.adblock-modal-card h2 {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: var(--text-main);
+}
+
+.adblock-modal-card p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.adblock-modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.adblock-modal-actions .btn {
+    width: 100%;
+    justify-content: center;
+}
+
+.adblock-paused-msg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #07090e;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    text-align: center;
+    padding: 20px;
+}
+
+.adblock-paused-msg i {
+    font-size: 28px;
+    color: var(--accent-gold);
 }
 
 /* --- SETTINGS PAGE (BENTO GRID DESIGN) --- */
@@ -1630,7 +1719,7 @@ body.player-active > iframe {
     color: var(--text-main);
 }
 
-/* --- ADBLOCK & LEGAL / DMCA PAGES --- */
+/* --- LEGAL / DMCA PAGES --- */
 .legal-header {
     background: linear-gradient(135deg, rgba(22, 28, 42, 0.8) 0%, rgba(14, 18, 27, 0.9) 100%);
     border: 1px solid var(--border-color);
@@ -2163,7 +2252,7 @@ body.light-mode .s-btn-gray:hover {
     color: #0f172a;
 }
 
-/* Settings, AdBlock & Legal in Light Mode */
+/* Settings & Legal in Light Mode */
 body.light-mode .settings-card {
     background: #ffffff;
     border-color: rgba(0, 0, 0, 0.08);

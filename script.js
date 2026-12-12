@@ -286,6 +286,7 @@ function router(viewName) {
 
     if (viewName !== 'player') {
         document.body.classList.remove('player-active');
+        hideAdBlockModal();
         document.getElementById('iframe-box').innerHTML = '';
     }
 
@@ -1090,13 +1091,26 @@ async function loadVideo(serverIdx) {
     // Safety check for player state
     if (!playerState) playerState = { season: 1, episode: 1 };
 
-    // 1. Show a professional Loading Screen while we fetch the secure token
+    // 1. Show a professional Loading Screen while checking ads & fetching token
     iframeBox.innerHTML = `
         <div style="display:flex; height:100%; width:100%; align-items:center; justify-content:center; flex-direction:column; color:#fff; background:#000;">
             <i class="fas fa-circle-notch fa-spin" style="font-size:40px; margin-bottom:15px; color:var(--accent);"></i>
             <div style="font-family:sans-serif; font-size:14px; opacity:0.8;">Securing Connection...</div>
         </div>
     `;
+
+    // Gate playback if user has an AdBlocker enabled
+    if (await detectAdBlock()) {
+        iframeBox.innerHTML = `
+            <div class="adblock-paused-msg">
+                <i class="fas fa-shield-halved"></i>
+                <div>Playback paused — please disable your AdBlocker to watch.</div>
+            </div>
+        `;
+        showAdBlockModal();
+        return;
+    }
+    hideAdBlockModal();
 
     // Save to history
     updateHistory(serverIdx);
@@ -1270,7 +1284,7 @@ function updateHistory(serverIdx) {
 }
 
 const POPUNDER_SRC = 'https://aarems.org/1/afee0948864f63e68e5ef3ff2997e5d5';
-const POPUNDER_COOLDOWN_MS = 30 * 60 * 1000; // 30 minutes
+const POPUNDER_COOLDOWN_MS = 10 * 60 * 1000; // 30 minutes
 const SOCIALBAR_SRC = 'https://bancadeltempoidea.org/14/72625737bd9c3a4d78318232f877453a';
 const SOCIALBAR_COOLDOWN_MS = 20 * 60 * 1000; // 20 minutes
 const SOCIALBAR_ACTIVE_WINDOW_MS = 45 * 1000; // Stop continuous floating widgets after 45s
@@ -1283,6 +1297,64 @@ const nativeAppendChild = Node.prototype.appendChild;
 let allowAppPopup = false;
 let popunderLocked = false;
 let lastSmartlinkTs = 0;
+let adBlockPassed = false;
+
+function showAdBlockModal() {
+    const modal = document.getElementById('adblock-modal');
+    if (modal) modal.classList.add('active');
+}
+
+function hideAdBlockModal() {
+    const modal = document.getElementById('adblock-modal');
+    if (modal) modal.classList.remove('active');
+}
+
+async function detectAdBlock() {
+    if (!navigator.onLine) return false;
+    if (adBlockPassed) return false;
+    if (window.__adScriptBlocked) return true;
+
+    // 1. Cosmetic filter check
+    const bait = document.createElement('div');
+    bait.className = 'adsbox ad-banner ad-unit pub_300x250';
+    bait.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;pointer-events:none;';
+    bait.innerHTML = '&nbsp;';
+    document.body.appendChild(bait);
+    const cs = window.getComputedStyle(bait);
+    const baitBlocked = bait.offsetHeight === 0 || cs.display === 'none' || cs.visibility === 'hidden';
+    bait.remove();
+    if (baitBlocked) return true;
+
+    // 2. Network check against active ad endpoints
+    const probeUrl = async (url) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+        try {
+            await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
+            return false;
+        } catch (err) {
+            return Boolean(err && err.name !== 'AbortError');
+        } finally {
+            clearTimeout(timer);
+        }
+    };
+
+    const [bannerBlocked, popunderBlocked] = await Promise.all([
+        probeUrl('https://bancadeltempoidea.org/21/0c06d398e4c8ef425cdc43e12ef49a5a'),
+        probeUrl(POPUNDER_SRC)
+    ]);
+
+    if (bannerBlocked && popunderBlocked) return true;
+
+    if (bannerBlocked) {
+        const nativeHasContent = Boolean(document.querySelector('#container-0c06d398e4c8ef425cdc43e12ef49a5a')?.children.length);
+        const bannerHasIframe = Boolean(document.querySelector('.ad-slot-banner iframe'));
+        if (!nativeHasContent && !bannerHasIframe) return true;
+    }
+
+    adBlockPassed = true;
+    return false;
+}
 
 function safeWindowOpen(url, target = '_blank', features = 'noopener,noreferrer') {
     allowAppPopup = true;
@@ -1340,6 +1412,9 @@ function initPopunderWithCap() {
     script.src = POPUNDER_SRC;
     script.setAttribute('data-cfasync', 'false');
     script.async = true;
+    script.onerror = () => {
+        window.__adScriptBlocked = true;
+    };
     script.onload = () => {
         // Lock after the first user click completes so SPA clicks never trigger continuous popunders
         document.addEventListener('click', () => {
@@ -1393,6 +1468,9 @@ function initSocialBarWithCap() {
         script.src = SOCIALBAR_SRC;
         script.setAttribute('data-cfasync', 'false');
         script.async = true;
+        script.onerror = () => {
+            window.__adScriptBlocked = true;
+        };
         document.body.appendChild(script);
 
         // Stop continuous Social Bar popups after one brief display window
@@ -1424,7 +1502,7 @@ async function downloadContent() {
     const { id, type, season, episode } = playerState;
 
     // Define primary URL
-    const primaryUrl = `https://zxcstream.xyz/download/${type}/${id}`;
+    const primaryUrl = `https://zxcstream.cc/download/${type}/${id}`;
 
     // Define fallback URL
     let fallbackUrl = `https://media.trendingpie.com/?id=${id}`;
@@ -1464,6 +1542,7 @@ function restoreLastState() {
     // 1. Hide Player
     document.getElementById('view-player').classList.remove('active');
     document.body.classList.remove('player-active');
+    hideAdBlockModal();
     document.getElementById('iframe-box').innerHTML = '';
 
     // 2. Check if we had a search query
