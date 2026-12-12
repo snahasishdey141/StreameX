@@ -1284,12 +1284,15 @@ function updateHistory(serverIdx) {
 }
 
 const POPUNDER_SRC = 'https://aarems.org/1/afee0948864f63e68e5ef3ff2997e5d5';
-const POPUNDER_COOLDOWN_MS = 10 * 60 * 1000; // 30 minutes
+const POPUNDER_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes
 const SOCIALBAR_SRC = 'https://bancadeltempoidea.org/14/72625737bd9c3a4d78318232f877453a';
 const SOCIALBAR_COOLDOWN_MS = 20 * 60 * 1000; // 20 minutes
 const SOCIALBAR_ACTIVE_WINDOW_MS = 45 * 1000; // Stop continuous floating widgets after 45s
-const SMARTLINK_URL = 'https://directyp.org/4/3a992fcf199c5f5b3e233c48d871f3fe';
-const SMARTLINK_COOLDOWN_MS = 30 * 60 * 1000; // 30 minutes
+const SMARTLINK_URLS = [
+    'https://directyp.org/4/3a992fcf199c5f5b3e233c48d871f3fe', // Adsterra Direct Link
+    'https://uplcm.com/4/12478224' // Monetag Direct Link
+];
+const SMARTLINK_COOLDOWN_MS = 15 * 60 * 1000; // 15 minutes
 
 const nativeWindowOpen = window.open.bind(window);
 const nativeAnchorClick = HTMLAnchorElement.prototype.click;
@@ -1297,6 +1300,7 @@ const nativeAppendChild = Node.prototype.appendChild;
 let allowAppPopup = false;
 let popunderLocked = false;
 let lastSmartlinkTs = 0;
+let smartlinkIdx = 0;
 let adBlockPassed = false;
 
 function showAdBlockModal() {
@@ -1486,6 +1490,18 @@ function initSocialBarWithCap() {
     }, 3000);
 }
 
+function getNextSmartlinkUrl() {
+    try {
+        smartlinkIdx = Number(localStorage.getItem('streamex_smartlink_idx') || smartlinkIdx);
+    } catch (e) {}
+    const url = SMARTLINK_URLS[smartlinkIdx % SMARTLINK_URLS.length];
+    smartlinkIdx = (smartlinkIdx + 1) % SMARTLINK_URLS.length;
+    try {
+        localStorage.setItem('streamex_smartlink_idx', String(smartlinkIdx));
+    } catch (e) {}
+    return url;
+}
+
 async function downloadContent() {
     const now = Date.now();
     try {
@@ -1497,7 +1513,7 @@ async function downloadContent() {
         try {
             localStorage.setItem('streamex_smartlink_ts', String(now));
         } catch (e) {}
-        safeWindowOpen(SMARTLINK_URL);
+        safeWindowOpen(getNextSmartlinkUrl());
         showToast("Sponsored link opened — click Download again for direct link", "info");
         return;
     }
