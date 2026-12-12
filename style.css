@@ -1572,7 +1572,7 @@ body.light-mode .logo .nav-text {
 }
 
 /* Hide any injected floating Social Bar overlays while watching in theater player */
-body.player-active > div:not(#mobile-menu-overlay):not(#connection-status):not(.toast-container):not(#android-app-banner):not(#adblock-modal),
+body.player-active > div:not(#mobile-menu-overlay):not(#connection-status):not(.toast-container):not(#android-app-banner):not(#adblock-modal):not(#adblock-bait),
 body.player-active > iframe {
     display: none !important;
 }

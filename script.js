@@ -1312,20 +1312,30 @@ function hideAdBlockModal() {
 async function detectAdBlock() {
     if (!navigator.onLine) return false;
     if (adBlockPassed) return false;
+
+    const nativeHasContent = Boolean(document.querySelector('#container-0c06d398e4c8ef425cdc43e12ef49a5a')?.children.length);
+    const bannerHasIframe = Boolean(document.querySelector('.ad-slot-banner iframe'));
+    if (nativeHasContent || bannerHasIframe) {
+        adBlockPassed = true;
+        return false;
+    }
+
     if (window.__adScriptBlocked) return true;
 
-    // 1. Cosmetic filter check
+    // 1. Cosmetic filter check (mounted inside .main-content so body.player-active rules never hide it)
     const bait = document.createElement('div');
+    bait.id = 'adblock-bait';
     bait.className = 'adsbox ad-banner ad-unit pub_300x250';
     bait.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;pointer-events:none;';
     bait.innerHTML = '&nbsp;';
-    document.body.appendChild(bait);
+    const host = document.querySelector('.main-content') || document.body;
+    host.appendChild(bait);
     const cs = window.getComputedStyle(bait);
     const baitBlocked = bait.offsetHeight === 0 || cs.display === 'none' || cs.visibility === 'hidden';
     bait.remove();
     if (baitBlocked) return true;
 
-    // 2. Network check against active ad endpoints
+    // 2. Network check against active ad endpoints (only reached if no ad DOM rendered yet)
     const probeUrl = async (url) => {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 2500);
@@ -1345,12 +1355,6 @@ async function detectAdBlock() {
     ]);
 
     if (bannerBlocked && popunderBlocked) return true;
-
-    if (bannerBlocked) {
-        const nativeHasContent = Boolean(document.querySelector('#container-0c06d398e4c8ef425cdc43e12ef49a5a')?.children.length);
-        const bannerHasIframe = Boolean(document.querySelector('.ad-slot-banner iframe'));
-        if (!nativeHasContent && !bannerHasIframe) return true;
-    }
 
     adBlockPassed = true;
     return false;
