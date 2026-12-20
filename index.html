@@ -15,7 +15,6 @@
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <meta name="referrer" content="origin">
 
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="StreameX">
     <meta property="og:url" content="https://streamex.pages.dev">
@@ -23,13 +22,11 @@
     <meta property="og:description" content="Stream thousands of movies and TV shows in HD for free. Zero subscription fees. StreameX is your ultimate entertainment hub.">
     <meta property="og:image" content="https://streamex.pages.dev/assets/icon-512.png">
 
-    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="StreameX — Stream Movies, TV Shows & Anime in HD">
     <meta name="twitter:description" content="Stream thousands of movies and TV shows in HD for free. Ad-shield protected and ultra-fast.">
     <meta name="twitter:image" content="https://streamex.pages.dev/assets/icon-512.png">
 
-    <!-- Unified Structured Data (Schema.org) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -59,43 +56,34 @@
     }
     </script>
 
-    <!-- Preconnect & DNS-Prefetch -->
     <link rel="dns-prefetch" href="https://wsrv.nl">
     <link rel="preconnect" href="https://streamex-proxy.snahasishdey141.workers.dev">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <!-- Typography: Outfit + Plus Jakarta Sans + JetBrains Mono -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
 
-    <!-- FontAwesome 6.6.0 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
 
-    <!-- Master CSS -->
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/png" href="favicon.png">
-
-    <!-- Monetag MultiTag -->
-    <script src="https://quge5.com/88/tag.min.js" data-zone="323455" async data-cfasync="false"></script>
 </head>
 
 <body>
 
-    <!-- MASTER COLLAPSIBLE CINEMA SIDEBAR -->
     <aside class="sidebar" id="sidebar" aria-label="Main Navigation">
-        <!-- Sidebar Collapse Toggle Button -->
+
         <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle Navigation Sidebar">
             <i class="fas fa-chevron-left" id="toggle-icon"></i>
         </button>
 
         <div class="sidebar-scroll">
-            <!-- Brand Logo Header -->
+
             <div class="logo" onclick="router('home')" role="button" tabindex="0">
                 <img src="assets/icon-192.png" alt="StreameX Logo" width="192" height="192" class="brand-logo">
                 <span class="nav-text">StreameX <span class="nav-badge-pro">PRO</span></span>
             </div>
 
-            <!-- Browse Navigation Group -->
             <div class="nav-group">
                 <div class="nav-label nav-text">Browse</div>
                 <div class="nav-item active" onclick="router('home')">
@@ -116,7 +104,6 @@
                 </div>
             </div>
 
-            <!-- Library Navigation Group -->
             <div class="nav-group">
                 <div class="nav-label nav-text">Library</div>
                 <div class="nav-item" onclick="router('watchlist')">
@@ -129,7 +116,6 @@
                 </div>
             </div>
 
-            <!-- More & System Group -->
             <div class="nav-group" style="margin-top: auto;">
                 <div class="nav-label nav-text">Platform</div>
                 <a href="/download" target="_blank" rel="noopener noreferrer" class="nav-item" id="desktop-download-btn">
@@ -149,17 +135,14 @@
         </div>
     </aside>
 
-    <!-- MAIN SCROLLABLE CONTENT VIEWPORT -->
     <main class="main-content">
 
-        <!-- Mobile Download Floating Trigger (Hidden on Desktop) -->
         <div id="mobile-download-btn">
             <a href="/download" target="_blank" rel="noopener noreferrer" aria-label="Download StreameX App">
                 <i class="fas fa-download"></i>
             </a>
         </div>
 
-        <!-- TOP FLOATING HEADER WITH QUICK SEARCH & ACTIONS -->
         <header class="top-header">
             <div class="search-container">
                 <i class="fas fa-search search-icon"></i>
@@ -190,7 +173,6 @@
             </div>
         </header>
 
-        <!-- VIEW: SEARCH RESULTS -->
         <div id="view-search" class="page-view">
             <div class="section-header" style="margin-top: 10px;">
                 <div class="section-title-wrap">
@@ -200,15 +182,12 @@
             <div class="media-grid" id="search-res"></div>
         </div>
 
-        <!-- VIEW: HOME (SPOTLIGHT + RAILS) -->
         <div id="view-home" class="page-view active">
-            <!-- Accessible H1 for SEO -->
+
             <h1 class="sr-only">StreameX - Watch Free HD Movies, TV Shows & Anime Online</h1>
-            
-            <!-- Cinematic Spotlight Hero Carousel -->
+
             <div class="slider-container" id="hero-slider" aria-label="Spotlight Movies and TV Shows"></div>
 
-            <!-- Continue Watching Section (Dynamic) -->
             <div id="continue-watching-section" style="display:none;">
                 <div class="section-header">
                     <div class="section-title-wrap">
@@ -222,7 +201,6 @@
                 <div class="media-grid" id="home-history"></div>
             </div>
 
-            <!-- Latest Bollywood / Regional Movies -->
             <div class="section-header">
                 <div class="section-title-wrap">
                     <div class="section-title" id="local-title"><i class="fas fa-film"></i> Latest Bollywood</div>
@@ -234,13 +212,11 @@
             </div>
             <div class="media-grid" id="home-bollywood"></div>
 
-            <!-- Native Banner Ad Slot -->
             <div class="ad-slot-native" aria-label="Sponsored Content">
-                <script async fetchpriority="high" data-cfasync="false" src="https://bancadeltempoidea.org/21/0c06d398e4c8ef425cdc43e12ef49a5a" onerror="window.__adScriptBlocked=true"></script>
+                <script async fetchpriority="high" data-cfasync="false" src="https://bancadeltempoidea.org/21/0c06d398e4c8ef425cdc43e12ef49a5a"></script>
                 <div id="container-0c06d398e4c8ef425cdc43e12ef49a5a"></div>
             </div>
 
-            <!-- Latest Hollywood / Trending Worldwide -->
             <div class="section-header">
                 <div class="section-title-wrap">
                     <div class="section-title" id="hollywood-title"><i class="fas fa-globe"></i> Latest Hollywood</div>
@@ -252,7 +228,6 @@
             </div>
             <div class="media-grid" id="home-hollywood"></div>
 
-            <!-- Trending TV Shows -->
             <div class="section-header">
                 <div class="section-title-wrap">
                     <div class="section-title"><i class="fas fa-tv"></i> Trending TV Shows</div>
@@ -265,7 +240,6 @@
             <div class="media-grid" id="home-tv"></div>
         </div>
 
-        <!-- VIEW: MOBILE SEARCH VIEW -->
         <div id="view-mobile-search" class="page-view">
             <div class="search-container mobile-search-bar" style="margin-top: 20px; max-width: 100%;">
                 <i class="fas fa-search search-icon"></i>
@@ -276,7 +250,6 @@
             <div id="mobile-search-results" class="media-grid" style="margin-top: 20px;"></div>
         </div>
 
-        <!-- VIEW: MOVIES CATALOG -->
         <div id="view-movies" class="page-view">
             <div class="section-header" style="margin-top: 10px;">
                 <div class="section-title-wrap">
@@ -300,7 +273,6 @@
             <div class="media-grid" id="movies-action"></div>
         </div>
 
-        <!-- VIEW: TV SHOWS CATALOG -->
         <div id="view-tv" class="page-view">
             <div class="section-header" style="margin-top: 10px;">
                 <div class="section-title-wrap">
@@ -319,7 +291,6 @@
             <div class="media-grid" id="tv-top"></div>
         </div>
 
-        <!-- VIEW: ANIME WORLD -->
         <div id="view-anime" class="page-view">
             <div class="section-header" style="margin-top: 10px;">
                 <div class="section-title-wrap">
@@ -338,7 +309,6 @@
             <div class="media-grid" id="anime-popular"></div>
         </div>
 
-        <!-- VIEW: MY WATCHLIST -->
         <div id="view-watchlist" class="page-view">
             <div class="section-header" style="margin-top: 10px;">
                 <div class="section-title-wrap">
@@ -348,7 +318,6 @@
             <div class="media-grid" id="watchlist-grid" style="margin-top: 20px;"></div>
         </div>
 
-        <!-- VIEW: WATCH HISTORY -->
         <div id="view-history" class="page-view">
             <div class="section-header" style="margin-top: 10px;">
                 <div class="section-title-wrap">
@@ -358,7 +327,6 @@
             <div class="media-grid" id="history-grid" style="margin-top: 20px;"></div>
         </div>
 
-        <!-- VIEW: SETTINGS -->
         <div id="view-settings" class="page-view">
             <div class="section-header" style="margin-top: 10px;">
                 <div class="section-title-wrap">
@@ -421,7 +389,6 @@
             </div>
         </div>
 
-        <!-- VIEW: LEGAL / DMCA POLICY -->
         <div id="view-legal" class="page-view">
             <div class="legal-header">
                 <h2>Legal Disclosures & Content Aggregation</h2>
@@ -469,7 +436,6 @@
             </div>
         </div>
 
-        <!-- VIEW: THEATER MODE VIDEO PLAYER -->
         <div id="view-player" class="page-view">
             <div onclick="closePlayer()" class="back-btn-player" role="button" tabindex="0">
                 <i class="fas fa-arrow-left"></i> <span>Back to Browse</span>
@@ -477,14 +443,13 @@
 
             <div class="player-layout">
                 <div class="player-left">
-                    <!-- Theater Video Frame -->
+
                     <div class="video-wrapper">
                         <div id="iframe-box">
                             <i class="fas fa-spinner fa-spin" style="font-size:40px; color: var(--accent);"></i>
                         </div>
                     </div>
 
-                    <!-- Server Controls -->
                     <div class="server-controls">
                         <div class="server-label"><i class="fas fa-satellite-dish"></i> Select Streaming Node</div>
                         <div class="server-list" id="server-list"></div>
@@ -492,7 +457,6 @@
 
                     <div id="mobile-episode-insert"></div>
 
-                    <!-- Media Details Box -->
                     <div class="media-details-box">
                         <div class="movie-sidebar" style="padding: 0;">
                             <div class="movie-sidebar-header">
@@ -505,7 +469,6 @@
                     </div>
                 </div>
 
-                <!-- Episode Panel (TV Shows & Anime) -->
                 <div class="player-right" id="episode-panel">
                     <div class="ep-header">
                         <select id="season-select" onchange="loadSeason(this.value)" aria-label="Select Season"></select>
@@ -519,35 +482,31 @@
                 </div>
             </div>
 
-            <!-- Responsive Banner Ad Slot -->
             <div class="ad-slot-banner" aria-label="Advertisement">
                 <div class="ad-banner-desktop">
-                    <script data-cfasync="false">
-                      atOptions = {
+                    <script data-cfasync="false">atOptions = {
                         'key' : '70148d83b83abb6242bf60d23ac3f5c5',
                         'format' : 'iframe',
                         'height' : 90,
                         'width' : 728,
                         'params' : {}
                       };
-                    </script>
-                    <script data-cfasync="false" src="https://bancadeltempoidea.org/22/70148d83b83abb6242bf60d23ac3f5c5" onerror="window.__adScriptBlocked=true"></script>
+</script>
+                    <script data-cfasync="false" src="https://bancadeltempoidea.org/22/70148d83b83abb6242bf60d23ac3f5c5"></script>
                 </div>
                 <div class="ad-banner-mobile">
-                    <script data-cfasync="false">
-                      atOptions = {
+                    <script data-cfasync="false">atOptions = {
                         'key' : '9a6ea1642174cbd305809b51fe04dac5',
                         'format' : 'iframe',
                         'height' : 50,
                         'width' : 320,
                         'params' : {}
                       };
-                    </script>
-                    <script data-cfasync="false" src="https://bancadeltempoidea.org/22/9a6ea1642174cbd305809b51fe04dac5" onerror="window.__adScriptBlocked=true"></script>
+</script>
+                    <script data-cfasync="false" src="https://bancadeltempoidea.org/22/9a6ea1642174cbd305809b51fe04dac5"></script>
                 </div>
             </div>
 
-            <!-- Recommendations Grid -->
             <div class="section-header" style="margin-top: 32px;">
                 <div class="section-title-wrap">
                     <div class="section-title"><i class="fas fa-thumbs-up"></i> You May Also Like</div>
@@ -558,7 +517,6 @@
 
     </main>
 
-    <!-- MOBILE FROSTED GLASS BOTTOM NAVIGATION -->
     <nav class="bottom-nav" aria-label="Mobile Navigation">
         <div class="b-nav-item active" onclick="router('home')">
             <i class="fas fa-home"></i>
@@ -578,7 +536,6 @@
         </div>
     </nav>
 
-    <!-- MOBILE SLIDE-UP DRAWER MENU -->
     <div id="mobile-menu-overlay" class="mobile-menu">
         <div class="mobile-header">
             <div class="logo">
@@ -622,9 +579,7 @@
         </div>
     </div>
 
-    <!-- FIREBASE INITIALIZATION SCRIPT -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    <script type="module">import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
 
         const firebaseConfig = {
@@ -646,36 +601,12 @@
         }).catch((err) => {
             console.error("Analytics error:", err);
         });
-    </script>
+</script>
 
-    <!-- MAIN LOGIC JAVASCRIPT -->
     <script src="script.js" type="module"></script>
     <div id="connection-status" class="connection-toast"></div>
 
-    <!-- ADBLOCK DETECTION MODAL -->
-    <div id="adblock-modal" class="adblock-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="adblock-modal-title">
-        <div class="adblock-modal-card">
-            <div class="adblock-modal-icon">
-                <i class="fas fa-shield-halved"></i>
-            </div>
-            <h2 id="adblock-modal-title">AdBlocker Detected</h2>
-            <p>
-                StreameX stays 100% free thanks to lightweight ads. Please disable your AdBlocker or whitelist this site to continue watching.
-            </p>
-            <div class="adblock-modal-actions">
-                <button class="btn btn-primary" onclick="window.location.reload()">
-                    <i class="fas fa-rotate-right"></i> I've Disabled AdBlock — Retry
-                </button>
-                <button class="btn btn-glass" onclick="closePlayer()">
-                    Back to Browse
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ANDROID DEEP LINK SMART BANNER -->
-    <script>
-    (function() {
+    <script>(function() {
         const params = new URLSearchParams(window.location.search);
         const id = params.get('id') || params.get('movieId');
         const type = params.get('type') || 'movie';
@@ -691,7 +622,7 @@
             document.body.appendChild(banner);
         }
     })();
-    </script>
+</script>
 </body>
 
 </html>

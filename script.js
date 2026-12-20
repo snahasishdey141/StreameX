@@ -1,10 +1,8 @@
-// --- CONFIGURATION ---
 const WORKER_URL = 'https://streamex-server.snahasishdey141.workers.dev';
 const BASE_URL = 'https://api.themoviedb.org/3';
 const IMG_URL = 'https://image.tmdb.org/t/p/w342';
 const IMG_ORIG = 'https://image.tmdb.org/t/p/original';
 
-// --- GLOBAL VARIABLES ---
 let currentUser = null;
 let appSettings = { theme: 'dark', lang: 'en', region: 'IN', adult: 'false' };
 let currentSlide = 0;
@@ -27,10 +25,8 @@ async function prefetchEndpoint(endpoint) {
 
 const activeScrollHandlers = {};
 
-
-// --- SERVERS (UPDATED FOR WORKER) ---
 const servers = [
-    // --- ANIME SERVERS (Require Anilist ID) ---
+
     { name: "StreameX Anime", isAnime: true, key: "Streamrip", useSandbox: false },
     { name: "FilmU", isAnime: true, key: "FilmU", useSandbox: false },
     { name: "VidNest (Sub)", isAnime: true, key: "vidnest_anime_sub", useSandbox: false },
@@ -42,16 +38,15 @@ const servers = [
     { name: "Megaplay", isAnime: true, key: "megaplay_anime_sub", useSandbox: false },
     { name: "Zoryva", isAnime: true, key: "zoryva_anime", useSandbox: false },
 
-    // --- MOVIE/TV SERVERS (Use TMDB ID) ---
     { name: "StreameX", key: "streamex", useSandbox: false },
     { name: "StreameX 2", key: "vidstuck", useSandbox: false },
     { name: "Server1", key: "fastserver", useSandbox: false },
     { name: "Server2", key: "multiserver", useSandbox: true },
     { name: "VidSrc", key: "vidsrc", useSandbox: false },
-    { name: "Server4", key: "server5", useSandbox: false },       // Maps to PrimeSrc in worker
-    { name: "Vidpro", key: "vidpro", useSandbox: false },        // Maps to VidKing in worker
+    { name: "Server4", key: "server5", useSandbox: false },
+    { name: "Vidpro", key: "vidpro", useSandbox: false },
     { name: "Stream", key: "cstream", useSandbox: false },
-    { name: "king", key: "vidking_direct", useSandbox: false }, // Maps to VidRock in worker
+    { name: "king", key: "vidking_direct", useSandbox: false },
     { name: "pro", key: "vidlink_standard", useSandbox: false },
     { name: "New", key: "Nhd", useSandbox: false },
     { name: "Modern", key: "modern", useSandbox: false },
@@ -77,9 +72,8 @@ const servers = [
     { name: "Videm", key: "videm", useSandbox: false },
 ];
 
-// --- NEW HELPER: FETCH ANILIST ID ---
 async function fetchAnilistId(title, season = 1) {
-    // If season > 1, append it to search (e.g. "Naruto Season 2") because Anilist separates seasons
+
     const searchQuery = season > 1 ? `${title} Season ${season}` : title;
 
     const query = `
@@ -115,12 +109,10 @@ async function fetchAnilistId(title, season = 1) {
     return null;
 }
 
-// Use DOMContentLoaded instead of window.onload so it runs instantly
 document.addEventListener('DOMContentLoaded', () => {
     loadSettings();
     applyTheme();
 
-    // 1. ROUTE IMMEDIATELY - Don't wait for anything else!
     const params = new URLSearchParams(window.location.search);
     const type = params.get('type');
     const id = params.get('id');
@@ -131,19 +123,14 @@ document.addEventListener('DOMContentLoaded', () => {
         router('home');
     }
 
-    // 2. Fetch settings in the background WITHOUT 'await' blocking the UI
     populateSettingsAPI().catch(error => {
         console.error("Settings API Error:", error);
         addFallbackSettings();
     });
 
-    // 3. Load Popunder & Social Bar only when frequency cap cooldowns have elapsed
-    initPopunderWithCap();
-    initSocialBarWithCap();
+    initSessionAds();
 });
 
-// --- BROWSER BACK BUTTON LISTENER ---
-// Move this outside to run immediately
 window.addEventListener('popstate', (event) => {
     const params = new URLSearchParams(window.location.search);
     const type = params.get('type');
@@ -156,7 +143,6 @@ window.addEventListener('popstate', (event) => {
     }
 });
 
-// --- DATABASE LOGIC ---
 function toggleLib(key, id, type, title, poster) {
     let list = getLib(key);
 
@@ -185,8 +171,6 @@ async function renderLibrary(containerId, key) {
     renderGrid(list, containerId, null);
 }
 
-
-// --- SETTINGS LOGIC ---
 async function populateSettingsAPI() {
     const langSelect = document.getElementById('set-lang');
     const regionSelect = document.getElementById('set-region');
@@ -247,14 +231,12 @@ function applyTheme() {
     else document.body.classList.remove('light-mode');
 }
 
-// --- ROUTING ---
 function router(viewName) {
-    // 1. Clean URL (remove ?id=...)
+
     if (window.location.search.length > 0) {
         window.history.pushState({}, '', window.location.pathname);
     }
 
-    // 2. TRACK HISTORY 
     if (viewName !== 'player') {
         navState.view = viewName;
         if (viewName !== 'movies' && viewName !== 'mobile-search' && viewName !== 'search') {
@@ -262,16 +244,14 @@ function router(viewName) {
         }
     }
 
-    // Clear desktop search box when navigating to another page
     if (viewName !== 'search' && viewName !== 'mobile-search' && viewName !== 'player') {
         const desktopSearch = document.querySelector('.search-input:not(#mobile-search-input)');
         if (desktopSearch) desktopSearch.value = '';
     }
 
-    // 3. Update UI & HIGHLIGHT ACTIVE MENU
     document.querySelectorAll('.nav-item').forEach(el => {
         el.classList.remove('active');
-        // Check if this sidebar item matches the current view
+
         if (el.getAttribute('onclick') && el.getAttribute('onclick').includes(`router('${viewName}')`)) {
             el.classList.add('active');
         }
@@ -286,7 +266,6 @@ function router(viewName) {
 
     if (viewName !== 'player') {
         document.body.classList.remove('player-active');
-        hideAdBlockModal();
         document.getElementById('iframe-box').innerHTML = '';
     }
 
@@ -306,29 +285,25 @@ function router(viewName) {
     }
 }
 
-// --- API HELPER ---
 async function fetchAPI(endpoint) {
-    // 1. Check local memory first (Fastest)
+
     if (prefetchedData[endpoint]) {
         return prefetchedData[endpoint];
     }
 
-    // 2. Check Browser Session Storage (Survives page reloads)
     const cacheKey = 'tmdb_' + endpoint;
     const cachedStr = sessionStorage.getItem(cacheKey);
     if (cachedStr) {
         const cachedData = JSON.parse(cachedStr);
-        prefetchedData[endpoint] = cachedData; // Put back in memory
+        prefetchedData[endpoint] = cachedData;
         return cachedData;
     }
 
-    // 3. If not cached, fetch from your Cloudflare Worker
     const res = await fetch(
         `https://streamex-proxy.snahasishdey141.workers.dev/?endpoint=${encodeURIComponent(endpoint)}`
     );
     const data = await res.json();
 
-    // 4. Save the result so we don't hit the worker again this session
     prefetchedData[endpoint] = data;
     try {
         sessionStorage.setItem(cacheKey, JSON.stringify(data));
@@ -339,8 +314,6 @@ async function fetchAPI(endpoint) {
     return data;
 }
 
-
-// --- HOME & CATEGORIES ---
 async function refreshHomeHistory() {
     const continueSection = document.getElementById('continue-watching-section');
     if (!continueSection) return;
@@ -356,7 +329,6 @@ async function refreshHomeHistory() {
         continueSection.style.display = 'none';
     }
 }
-
 
 async function loadHome() {
     showSkeletons('hero-slider', 1); showSkeletons('home-bollywood', 6); showSkeletons('home-hollywood', 6); showSkeletons('home-tv', 6);
@@ -374,26 +346,25 @@ async function loadHome() {
     let localQuery;
 
     if (currentRegion === "IN") {
-        // True Bollywood (Hindi)
+
         localQuery = `/discover/movie?with_original_language=hi&primary_release_date.lte=${today}&sort_by=primary_release_date.desc&vote_count.gte=5`;
     } else {
-        // Other regions still use origin country
+
         localQuery = `/discover/movie?with_origin_country=${currentRegion}&primary_release_date.lte=${today}&sort_by=primary_release_date.desc&vote_count.gte=5`;
     }
     const hollyQuery = currentRegion !== 'US' ? `/discover/movie?with_origin_country=US&primary_release_date.lte=${today}&sort_by=primary_release_date.desc&vote_count.gte=5` : '/movie/trending/week';
-    // 1. FETCH AND RENDER THE SLIDER FIRST (Crucial for LCP)
+
     try {
         const trending = await fetchAPI('/trending/all/week');
         let slides = [];
         if (trending && trending.results) {
             slides = trending.results.filter(item => item.backdrop_path).slice(0, 5);
         }
-        renderSlider(slides); // Paint the slider to the screen instantly!
+        renderSlider(slides);
     } catch (error) {
         console.error("Slider Load Error:", error);
     }
 
-    // 2. FETCH THE REST OF THE GRIDS AFTERWARD
     try {
         const [localMovies, hollyData, tvShows] = await Promise.all([
             fetchAPI(localQuery),
@@ -405,7 +376,6 @@ async function loadHome() {
         renderGrid(hollyData ? hollyData.results : [], 'home-hollywood');
         renderGrid(tvShows ? tvShows.results : [], 'home-tv', 'tv');
 
-        // Background Prefetching for other pages
         if ('requestIdleCallback' in window) {
             requestIdleCallback(() => {
                 prefetchEndpoint('/movie/popular');
@@ -445,7 +415,6 @@ function renderSlider(items) {
         if (item.backdrop_path) {
             bg = `https://wsrv.nl/?url=image.tmdb.org/t/p/w1280${item.backdrop_path}&output=webp`;
 
-            // Preload the very first slider image as ultra-high priority
             if (index === 0) {
                 const link = document.createElement('link');
                 link.rel = 'preload';
@@ -484,7 +453,6 @@ function renderSlider(items) {
         `;
         container.appendChild(slide);
 
-        // Add pagination dot
         const dot = document.createElement('div');
         dot.className = `hero-dot ${index === 0 ? 'active' : ''}`;
         dot.onclick = () => {
@@ -560,21 +528,19 @@ function renderGrid(items, containerId, forceType) {
                 ? `<div class="card-rating">${ratingVal}</div>`
                 : "";
 
-            // Smart Responsive & Next-Gen WebP Sizing
             const isExternal = posterPath.startsWith("http");
 
-            // Wrap TMDB URLs in the wsrv.nl proxy to force WebP conversion
             const imgUrlSmall = isExternal ? posterPath : `https://wsrv.nl/?url=image.tmdb.org/t/p/w185${posterPath}&output=webp&q=70`;
             const imgUrlMedium = isExternal ? posterPath : `https://wsrv.nl/?url=image.tmdb.org/t/p/w342${posterPath}&output=webp&q=70`;
 
             card.innerHTML = `
         <div class="poster">
-          <img 
-            src="${imgUrlSmall}" 
+          <img
+            src="${imgUrlSmall}"
             srcset="${imgUrlSmall} 185w, ${imgUrlMedium} 342w"
             sizes="(max-width: 768px) 110px, 160px"
-            loading="lazy" 
-            alt="${title}" 
+            loading="lazy"
+            alt="${title}"
             onerror="this.style.display='none'">
           ${ratingTag}
           <div class="card-quality-badge">${type === 'tv' ? 'TV' : '4K'}</div>
@@ -594,16 +560,15 @@ function renderGrid(items, containerId, forceType) {
 
     renderBatch();
 
-    // Remove the old listener for this specific container if it exists
     if (activeScrollHandlers[containerId]) {
         window.removeEventListener("scroll", activeScrollHandlers[containerId]);
     }
 
     function handleScroll() {
-        // Only trigger if this view is actually active, and we are near the bottom
+
         if (container.closest('.page-view')?.classList.contains('active') || containerId === 'search-res' || containerId === 'mobile-search-results') {
             if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 400) {
-                // If we've shown all items, stop listening to save performance
+
                 if (currentIndex >= items.length) {
                     window.removeEventListener("scroll", handleScroll);
                     delete activeScrollHandlers[containerId];
@@ -617,17 +582,14 @@ function renderGrid(items, containerId, forceType) {
     window.addEventListener("scroll", handleScroll, { passive: true });
 }
 
-// --- player---
 async function openPlayer(id, type, skipPush = false) {
-    // 1. Initialize Default State
+
     let preferredServer = -1;
-    // Reset player state completely
+
     playerState = { id, type, season: 1, episode: 1, anilistId: null, isAnime: false };
 
-    // 2. CHECK HISTORY (LOCAL ONLY)
     let savedState = getLib('history')?.find(i => i.id == id);
 
-    // 3. RESTORE PROGRESS (If found)
     if (savedState) {
         if (type === 'tv') {
             playerState.season = savedState.season || 1;
@@ -641,9 +603,8 @@ async function openPlayer(id, type, skipPush = false) {
         }
     }
 
-    // 4. UI Setup & Navigation History Logic
     if (!document.getElementById('view-player').classList.contains('active')) {
-        // Only save state if we are entering from outside
+
     }
 
     document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
@@ -659,50 +620,42 @@ async function openPlayer(id, type, skipPush = false) {
     }
     document.getElementById('iframe-box').innerHTML = '<div style="display:flex; height:100%; align-items:center; justify-content:center;"><i class="fas fa-spinner fa-spin" style="font-size:40px;"></i></div>';
 
-    // 5. Fetch Details from API
     const data = await fetchAPI(`/${type}/${id}`);
 
     const title = data.title || data.name;
     const desc = data.overview;
     const poster = data.poster_path ? IMG_URL + data.poster_path : '';
 
-    // --- ANIME DETECTION ---
-    // --- IMPROVED ANIME DETECTION ---
     const isTV = type === 'tv';
 
     const isAnime =
         isTV &&
         (
-            // Japanese origin
+
             (data.origin_country && data.origin_country.includes('JP')) ||
 
-            // Japanese language
             data.original_language === 'ja'
         ) &&
-        // Must be animation
-        (data.genres && data.genres.some(g => g.id === 16));
 
+        (data.genres && data.genres.some(g => g.id === 16));
 
     playerState.title = title;
     playerState.poster = poster;
     playerState.isAnime = isAnime;
 
-    // --- SMART SERVER SELECTION ---
     if (preferredServer === -1) {
         preferredServer = servers.findIndex(s => !!s.isAnime === isAnime);
-        // Fallback: If no matching server found, use index 0 (but careful if 0 is anime and we are watching movie)
+
         if (preferredServer === -1) {
-            // If we are watching non-anime, find first non-anime server
+
             if (!isAnime) preferredServer = servers.findIndex(s => !s.isAnime);
-            // If we are watching anime, find first anime server
+
             else preferredServer = servers.findIndex(s => s.isAnime);
 
-            // Absolute fallback
             if (preferredServer === -1) preferredServer = 0;
         }
     }
 
-    // --- ANIME SPECIFIC LOGIC ---
     if (isAnime) {
         const targetSeason = playerState.season || 1;
         const anilistId = await fetchAnilistId(title, targetSeason);
@@ -711,12 +664,10 @@ async function openPlayer(id, type, skipPush = false) {
         }
     }
 
-    // --- UI RENDERING (Common for both) ---
     const year = (data.release_date || data.first_air_date || '').substring(0, 4);
     const genres = data.genres ? data.genres.map(g => g.name).slice(0, 2).join(', ') : '';
     const rating = data.vote_average ? data.vote_average.toFixed(1) : 'N/A';
 
-    // Panels Setup
     const rightPanel = document.getElementById('episode-panel');
     const bottomDetails = document.querySelector('.media-details-box');
     if (rightPanel) {
@@ -775,7 +726,7 @@ async function openPlayer(id, type, skipPush = false) {
             `;
         }
         if (bottomDetails) {
-            // Extract TV specific data for the meta info box
+
             const tvStatus = data.status || "Airing";
             const tvNetwork = (data.networks && data.networks.length > 0) ? data.networks[0].name : "Unknown";
             const tvDate = data.first_air_date || "N/A";
@@ -841,9 +792,6 @@ async function openPlayer(id, type, skipPush = false) {
     renderServers(preferredServer);
     loadVideo(preferredServer);
 
-    // --- RECOMMENDATIONS (GUARANTEED TO RUN) ---
-    // Fetch recommendations for EVERY type (movie/tv/anime)
-    // --- RECOMMENDATIONS (FULLY FIXED FOR MOVIE / TV / ANIME) ---
     try {
         const recContainer = document.getElementById('player-recommendations');
 
@@ -852,10 +800,8 @@ async function openPlayer(id, type, skipPush = false) {
                 '<div style="padding:20px; text-align:center;"><i class="fas fa-spinner fa-spin"></i> Loading recommendations...</div>';
         }
 
-        // Try recommendations first
         let recs = await fetchAPI(`/${type}/${id}/recommendations`);
 
-        // If empty → fallback to similar
         if (!recs || !recs.results || recs.results.length === 0) {
             recs = await fetchAPI(`/${type}/${id}/similar`);
         }
@@ -933,24 +879,22 @@ async function loadSeason(seasonNum) {
     const box = document.getElementById('episode-list-box');
     if (box) box.innerHTML = '<div style="padding:20px; text-align:center;"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
 
-    // --- ANIME SEASON UPDATE ---
     if (playerState.isAnime) {
-        // When changing season, get the new Anilist ID for that specific season
+
         const newAnilistId = await fetchAnilistId(playerState.title, seasonNum);
         if (newAnilistId) {
             playerState.anilistId = newAnilistId;
-            // Reload the player if it's currently playing to update the ID
+
             const iframeBox = document.getElementById('iframe-box');
             if (iframeBox && iframeBox.innerHTML.includes('iframe')) {
                 const currentServerBtn = document.querySelector('.server-btn.active');
                 const fallbackIdx = servers.findIndex(s => !!s.isAnime === playerState.isAnime);
                 const serverIdx = currentServerBtn ? parseInt(currentServerBtn.dataset.index) : (fallbackIdx !== -1 ? fallbackIdx : 0);
-                // Only reload if using an Anime server
+
                 if (servers[serverIdx].isAnime) loadVideo(serverIdx);
             }
         }
     }
-    // ----------------------------
 
     const data = await fetchAPI(`/tv/${playerState.id}/season/${seasonNum}`);
     seasonData = data.episodes || [];
@@ -977,13 +921,13 @@ function renderEpisodeList() {
         div.onclick = () => {
             playerState.episode = ep.episode_number;
             renderEpisodeList();
-            // Determine active server using the saved dataset index
+
             const currentServerBtn = document.querySelector('.server-btn.active');
             const fallbackIdx = servers.findIndex(s => !!s.isAnime === playerState.isAnime);
             const serverIdx = currentServerBtn ? parseInt(currentServerBtn.dataset.index) : (fallbackIdx !== -1 ? fallbackIdx : 0);
             loadVideo(serverIdx);
         };
-        // Force WebP for episode thumbnails
+
         const imgUrl = ep.still_path ? `https://wsrv.nl/?url=image.tmdb.org/t/p/w185${ep.still_path}&output=webp` : '';
         if (episodeView === 'list') {
             div.innerHTML = `<div class="ep-number">${ep.episode_number}</div><div class="ep-info"><div class="ep-title">${ep.name}</div></div>`;
@@ -1007,13 +951,12 @@ function renderServers(activeIdx = -1) {
     let fallbackServers = [];
     let firstVisibleIndex = -1;
 
-    // 1. Group the servers based on what is currently playing
     servers.forEach((srv, idx) => {
         if (!playerState.isAnime) {
-            // If watching Movie/TV: Only load non-anime servers
+
             if (!srv.isAnime) primaryServers.push({ srv, idx });
         } else {
-            // If watching Anime: Separate Anime servers and Fallback Movie servers
+
             if (srv.isAnime) {
                 primaryServers.push({ srv, idx });
             } else {
@@ -1022,22 +965,19 @@ function renderServers(activeIdx = -1) {
         }
     });
 
-    // 2. Determine the default active server (First primary, or first fallback)
     if (primaryServers.length > 0) {
         firstVisibleIndex = primaryServers[0].idx;
     } else if (fallbackServers.length > 0) {
         firstVisibleIndex = fallbackServers[0].idx;
     }
 
-    // Helper function to render a block of servers
     function renderServerBlock(group, titleText) {
         if (group.length === 0) return;
 
-        // If a title is provided (for Anime mode), create a full-width header
         if (titleText) {
             const title = document.createElement('div');
             title.innerHTML = titleText;
-            // CSS to make it span all 3 columns and look like a mini-header
+
             title.style.gridColumn = '1 / -1';
             title.style.color = 'var(--text-muted)';
             title.style.fontSize = '12px';
@@ -1050,14 +990,13 @@ function renderServers(activeIdx = -1) {
             list.appendChild(title);
         }
 
-        // Render the actual buttons
         group.forEach(item => {
             const { srv, idx } = item;
             const btn = document.createElement('div');
             const isActive = (activeIdx !== -1) ? (idx === activeIdx) : (idx === firstVisibleIndex);
 
             btn.className = `server-btn ${isActive ? 'active' : ''}`;
-            btn.dataset.index = idx; // Saves the true backend index to the HTML
+            btn.dataset.index = idx;
             btn.innerHTML = `<i class="fas fa-play"></i> ${srv.name}`;
 
             btn.onclick = () => {
@@ -1069,17 +1008,15 @@ function renderServers(activeIdx = -1) {
         });
     }
 
-    // 3. Render the blocks to the screen
     if (!playerState.isAnime) {
-        // Just render regular servers normally without extra labels
+
         renderServerBlock(primaryServers, null);
     } else {
-        // Render two distinct blocks with labels for Anime
+
         renderServerBlock(primaryServers, '<i class="fas fa-dragon"></i> Dedicated Anime Servers');
         renderServerBlock(fallbackServers, '<i class="fas fa-film"></i> Fallback Movie Servers');
     }
 
-    // 4. Fallback if absolutely no servers match
     if (primaryServers.length === 0 && fallbackServers.length === 0) {
         list.innerHTML = '<div style="color:#fff; padding:10px; grid-column: 1 / -1;">No compatible servers found.</div>';
     }
@@ -1088,10 +1025,8 @@ function renderServers(activeIdx = -1) {
 async function loadVideo(serverIdx) {
     const iframeBox = document.getElementById('iframe-box');
 
-    // Safety check for player state
     if (!playerState) playerState = { season: 1, episode: 1 };
 
-    // 1. Show a professional Loading Screen while checking ads & fetching token
     iframeBox.innerHTML = `
         <div style="display:flex; height:100%; width:100%; align-items:center; justify-content:center; flex-direction:column; color:#fff; background:#000;">
             <i class="fas fa-circle-notch fa-spin" style="font-size:40px; margin-bottom:15px; color:var(--accent);"></i>
@@ -1099,46 +1034,29 @@ async function loadVideo(serverIdx) {
         </div>
     `;
 
-    // Gate playback if user has an AdBlocker enabled
-    if (await detectAdBlock()) {
-        iframeBox.innerHTML = `
-            <div class="adblock-paused-msg">
-                <i class="fas fa-shield-halved"></i>
-                <div>Playback paused — please disable your AdBlocker to watch.</div>
-            </div>
-        `;
-        showAdBlockModal();
-        return;
-    }
-    hideAdBlockModal();
-
-    // Save to history
     updateHistory(serverIdx);
 
     const srv = servers[serverIdx];
-    // Ensure we have a valid server object
+
     if (!srv) {
         iframeBox.innerHTML = '<div style="color:red; padding:20px;">Error: Server not found.</div>';
         return;
     }
 
-    // 2. Determine the correct ID to send (Anilist for Anime, TMDB for others)
-    // The worker needs the specific ID type based on the server
-    let targetId = playerState.id; // Default to TMDB ID
+    let targetId = playerState.id;
 
     if (srv.isAnime) {
         if (playerState.anilistId) {
             targetId = playerState.anilistId;
         } else {
-            // If we are trying to play Anime but don't have an AniList ID yet, stop.
+
             iframeBox.innerHTML = '<div style="text-align:center; padding:20px; color:#ff4444;">Error: Anime ID missing. Please refresh the page.</div>';
             return;
         }
     }
 
     try {
-        // 3. CALL YOUR WORKER TO GET A TOKEN
-        // We assume you added 'const WORKER_URL' at the top of your file
+
         const tokenUrl = `${WORKER_URL}/token?server=${srv.key}&id=${targetId}`;
         const response = await fetch(tokenUrl);
 
@@ -1147,26 +1065,20 @@ async function loadVideo(serverIdx) {
         const data = await response.json();
         if (!data.token) throw new Error("Invalid token received");
 
-        // 4. CONSTRUCT THE SECURE PLAY URL
-        // This URL points to your Worker, which verifies the token and redirects to the video
         const playUrl = new URL(`${WORKER_URL}/play`);
         playUrl.searchParams.set('server', srv.key);
         playUrl.searchParams.set('id', targetId);
         playUrl.searchParams.set('token', data.token);
 
-        // Pass extra details needed for the stream
         if (playerState.type) playUrl.searchParams.set('type', playerState.type);
         if (playerState.season) playUrl.searchParams.set('season', playerState.season);
         if (playerState.episode) playUrl.searchParams.set('episode', playerState.episode);
 
-        // Check if the current server supports sandboxing based on our array
         let sandboxAttr = "";
         if (srv.useSandbox === true) {
             sandboxAttr = `sandbox="allow-scripts allow-same-origin allow-presentation"`;
         }
 
-        // 5. LOAD THE IFRAME
-        // We use the Worker URL as the source. The browser will never see the real video source URL.
         iframeBox.innerHTML = `<iframe src="${playUrl.toString()}" frameborder="0" allowfullscreen allow="autoplay; encrypted-media" ${sandboxAttr} style="width:100%; height:100%;"></iframe>`;
 
     } catch (error) {
@@ -1181,7 +1093,6 @@ async function loadVideo(serverIdx) {
     }
 }
 
-// --- HELPERS ---
 function getLib(key) { return JSON.parse(localStorage.getItem('streamex_' + key)) || []; }
 function saveLib(key, data) { localStorage.setItem('streamex_' + key, JSON.stringify(data)); }
 function handleSearch(e) {
@@ -1189,7 +1100,6 @@ function handleSearch(e) {
         const query = e.target.value;
         if (!query) return;
 
-        // Use the smart search function to handle everything (saving state, etc)
         performLiveSearch(query);
     }
 }
@@ -1226,7 +1136,7 @@ function handleSmartSearch(query) {
 }
 
 function performLiveSearch(query) {
-    // 1. Save the query to history
+
     navState.query = query;
 
     let resultContainerId = 'search-res';
@@ -1236,9 +1146,9 @@ function performLiveSearch(query) {
         resultContainerId = 'mobile-search-results';
         navState.view = 'mobile-search';
     } else {
-        // USE THE NEW SEARCH VIEW INSTEAD OF DESTROYING THE MOVIES PAGE
+
         router('search');
-        navState.query = query; // Ensure query persists
+        navState.query = query;
         const searchTitle = document.getElementById('search-title');
         if (searchTitle) {
             searchTitle.innerHTML = `Results for: "<span style="color:var(--accent)">${query}</span>"`;
@@ -1271,98 +1181,33 @@ function updateHistory(serverIdx) {
 
     let history = getLib('history') || [];
 
-    // Remove existing entry
     history = history.filter(i => i.id != item.id);
 
-    // Add to top
     history.unshift(item);
 
-    // Keep only latest 50
     if (history.length > 50) history.pop();
 
     saveLib('history', history);
 }
 
 const POPUNDER_SRC = 'https://aarems.org/1/afee0948864f63e68e5ef3ff2997e5d5';
-const POPUNDER_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes
 const SOCIALBAR_SRC = 'https://bancadeltempoidea.org/14/72625737bd9c3a4d78318232f877453a';
-const SOCIALBAR_COOLDOWN_MS = 20 * 60 * 1000; // 20 minutes
-const SOCIALBAR_ACTIVE_WINDOW_MS = 45 * 1000; // Stop continuous floating widgets after 45s
+const MONETAG_MULTITAG_SRC = 'https://quge5.com/88/tag.min.js';
+const MONETAG_MULTITAG_ZONE = '323455';
 const SMARTLINK_URLS = [
-    'https://directyp.org/4/3a992fcf199c5f5b3e233c48d871f3fe', // Adsterra Direct Link
-    'https://uplcm.com/4/12478224' // Monetag Direct Link
+    'https://directyp.org/4/3a992fcf199c5f5b3e233c48d871f3fe',
+    'https://uplcm.com/4/12478224'
 ];
-const SMARTLINK_COOLDOWN_MS = 15 * 60 * 1000; // 15 minutes
+const AD_COOLDOWN_MS = 30 * 60 * 1000;
+const OVERLAY_ACTIVE_WINDOW_MS = 45 * 1000;
 
 const nativeWindowOpen = window.open.bind(window);
 const nativeAnchorClick = HTMLAnchorElement.prototype.click;
 const nativeAppendChild = Node.prototype.appendChild;
 let allowAppPopup = false;
-let popunderLocked = false;
+let popupLocked = false;
 let lastSmartlinkTs = 0;
 let smartlinkIdx = 0;
-let adBlockPassed = false;
-
-function showAdBlockModal() {
-    const modal = document.getElementById('adblock-modal');
-    if (modal) modal.classList.add('active');
-}
-
-function hideAdBlockModal() {
-    const modal = document.getElementById('adblock-modal');
-    if (modal) modal.classList.remove('active');
-}
-
-async function detectAdBlock() {
-    if (!navigator.onLine) return false;
-    if (adBlockPassed) return false;
-
-    const nativeHasContent = Boolean(document.querySelector('#container-0c06d398e4c8ef425cdc43e12ef49a5a')?.children.length);
-    const bannerHasIframe = Boolean(document.querySelector('.ad-slot-banner iframe'));
-    if (nativeHasContent || bannerHasIframe) {
-        adBlockPassed = true;
-        return false;
-    }
-
-    if (window.__adScriptBlocked) return true;
-
-    // 1. Cosmetic filter check (mounted inside .main-content so body.player-active rules never hide it)
-    const bait = document.createElement('div');
-    bait.id = 'adblock-bait';
-    bait.className = 'adsbox ad-banner ad-unit pub_300x250';
-    bait.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;pointer-events:none;';
-    bait.innerHTML = '&nbsp;';
-    const host = document.querySelector('.main-content') || document.body;
-    host.appendChild(bait);
-    const cs = window.getComputedStyle(bait);
-    const baitBlocked = bait.offsetHeight === 0 || cs.display === 'none' || cs.visibility === 'hidden';
-    bait.remove();
-    if (baitBlocked) return true;
-
-    // 2. Network check against active ad endpoints (only reached if no ad DOM rendered yet)
-    const probeUrl = async (url) => {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 2500);
-        try {
-            await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
-            return false;
-        } catch (err) {
-            return Boolean(err && err.name !== 'AbortError');
-        } finally {
-            clearTimeout(timer);
-        }
-    };
-
-    const [bannerBlocked, popunderBlocked] = await Promise.all([
-        probeUrl('https://bancadeltempoidea.org/21/0c06d398e4c8ef425cdc43e12ef49a5a'),
-        probeUrl(POPUNDER_SRC)
-    ]);
-
-    if (bannerBlocked && popunderBlocked) return true;
-
-    adBlockPassed = true;
-    return false;
-}
 
 function safeWindowOpen(url, target = '_blank', features = 'noopener,noreferrer') {
     allowAppPopup = true;
@@ -1375,17 +1220,17 @@ function safeWindowOpen(url, target = '_blank', features = 'noopener,noreferrer'
 
 window.open = function (...args) {
     if (allowAppPopup) return nativeWindowOpen(...args);
-    if (popunderLocked) return null;
+    if (popupLocked) return null;
 
-    popunderLocked = true;
+    popupLocked = true;
     try {
-        localStorage.setItem('streamex_popunder_ts', String(Date.now()));
+        localStorage.setItem('streamex_session_ad_ts', String(Date.now()));
     } catch (e) {}
     return nativeWindowOpen(...args);
 };
 
 HTMLAnchorElement.prototype.click = function (...args) {
-    if (popunderLocked && !allowAppPopup && this.target === '_blank') {
+    if (popupLocked && !allowAppPopup && this.target === '_blank') {
         return;
     }
     return nativeAnchorClick.apply(this, args);
@@ -1393,7 +1238,7 @@ HTMLAnchorElement.prototype.click = function (...args) {
 
 Node.prototype.appendChild = function (child) {
     const res = nativeAppendChild.call(this, child);
-    if (popunderLocked && child && child.tagName === 'IFRAME') {
+    if (popupLocked && child && child.tagName === 'IFRAME') {
         try {
             if (!child.closest('#iframe-box, .ad-slot-banner, .ad-slot-native') && (!child.src || child.src === 'about:blank')) {
                 if (child.contentWindow) {
@@ -1404,38 +1249,6 @@ Node.prototype.appendChild = function (child) {
     }
     return res;
 };
-
-function initPopunderWithCap() {
-    let lastTs = 0;
-    try {
-        lastTs = Number(localStorage.getItem('streamex_popunder_ts') || 0);
-    } catch (e) {}
-
-    if (lastTs && (Date.now() - lastTs) < POPUNDER_COOLDOWN_MS) {
-        popunderLocked = true;
-        return;
-    }
-
-    const script = document.createElement('script');
-    script.src = POPUNDER_SRC;
-    script.setAttribute('data-cfasync', 'false');
-    script.async = true;
-    script.onerror = () => {
-        window.__adScriptBlocked = true;
-    };
-    script.onload = () => {
-        // Lock after the first user click completes so SPA clicks never trigger continuous popunders
-        document.addEventListener('click', () => {
-            try {
-                localStorage.setItem('streamex_popunder_ts', String(Date.now()));
-            } catch (e) {}
-            setTimeout(() => {
-                popunderLocked = true;
-            }, 150);
-        }, { once: true, capture: true });
-    };
-    document.body.appendChild(script);
-}
 
 const KNOWN_BODY_ELEMENT_IDS = new Set([
     'mobile-menu-overlay',
@@ -1452,42 +1265,49 @@ function cleanupInjectedOverlays() {
     });
 }
 
-function initSocialBarWithCap() {
-    // Do not load Social Bar if the user opened directly into the video player
-    if (document.body.classList.contains('player-active')) return;
+function appendAdScript(src, attrs = {}) {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.setAttribute('data-cfasync', 'false');
+    Object.entries(attrs).forEach(([k, v]) => s.setAttribute(k, v));
+    document.body.appendChild(s);
+    return s;
+}
 
+function initSessionAds() {
     let lastTs = 0;
     try {
-        lastTs = Number(localStorage.getItem('streamex_socialbar_ts') || 0);
+        lastTs = Number(localStorage.getItem('streamex_session_ad_ts') || 0);
     } catch (e) {}
 
-    if (lastTs && (Date.now() - lastTs) < SOCIALBAR_COOLDOWN_MS) {
+    if (lastTs && (Date.now() - lastTs) < AD_COOLDOWN_MS) {
+        popupLocked = true;
         return;
     }
 
-    setTimeout(() => {
-        if (document.body.classList.contains('player-active')) return;
+    try {
+        localStorage.setItem('streamex_session_ad_ts', String(Date.now()));
+    } catch (e) {}
 
-        try {
-            localStorage.setItem('streamex_socialbar_ts', String(Date.now()));
-        } catch (e) {}
+    appendAdScript(POPUNDER_SRC);
+    appendAdScript(MONETAG_MULTITAG_SRC, { 'data-zone': MONETAG_MULTITAG_ZONE });
 
-        const script = document.createElement('script');
-        script.src = SOCIALBAR_SRC;
-        script.setAttribute('data-cfasync', 'false');
-        script.async = true;
-        script.onerror = () => {
-            window.__adScriptBlocked = true;
-        };
-        document.body.appendChild(script);
+    if (!document.body.classList.contains('player-active')) {
+        appendAdScript(SOCIALBAR_SRC);
+    }
 
-        // Stop continuous Social Bar popups after one brief display window
+    document.addEventListener('click', () => {
         setTimeout(() => {
-            cleanupInjectedOverlays();
-            const observer = new MutationObserver(() => cleanupInjectedOverlays());
-            observer.observe(document.body, { childList: true });
-        }, SOCIALBAR_ACTIVE_WINDOW_MS);
-    }, 3000);
+            popupLocked = true;
+        }, 150);
+    }, { once: true, capture: true });
+
+    setTimeout(() => {
+        cleanupInjectedOverlays();
+        const observer = new MutationObserver(() => cleanupInjectedOverlays());
+        observer.observe(document.body, { childList: true });
+    }, OVERLAY_ACTIVE_WINDOW_MS);
 }
 
 function getNextSmartlinkUrl() {
@@ -1508,7 +1328,7 @@ async function downloadContent() {
         lastSmartlinkTs = Number(localStorage.getItem('streamex_smartlink_ts') || lastSmartlinkTs);
     } catch (e) {}
 
-    if (!lastSmartlinkTs || (now - lastSmartlinkTs) >= SMARTLINK_COOLDOWN_MS) {
+    if (!lastSmartlinkTs || (now - lastSmartlinkTs) >= AD_COOLDOWN_MS) {
         lastSmartlinkTs = now;
         try {
             localStorage.setItem('streamex_smartlink_ts', String(now));
@@ -1518,18 +1338,13 @@ async function downloadContent() {
         return;
     }
 
-    // Extract season and episode alongside id and type
     const { id, type, season, episode } = playerState;
 
-    // Define primary URL
     const primaryUrl = `https://zxcstream.cc/download/${type}/${id}`;
 
-    // Define fallback URL
     let fallbackUrl = `https://media.trendingpie.com/?id=${id}`;
 
-    // Check if it's a TV show to append season and episode
     if (type === 'tv') {
-        // Use the selected season/episode, or default to 1 if undefined
         const s = season || 1;
         const e = episode || 1;
         fallbackUrl += `&s=${s}&e=${e}`;
@@ -1538,19 +1353,15 @@ async function downloadContent() {
     showToast("Preparing download link...", "info");
 
     try {
-        // Attempt to ping the primary server
         await fetch(primaryUrl, { method: 'HEAD', mode: 'no-cors' });
 
-        // If the ping succeeds, open the primary link
         safeWindowOpen(primaryUrl);
 
-        // Show the manual fallback toast in case of a 404
         setTimeout(() => {
             showToast(`Not working? <a href="${fallbackUrl}" target="_blank" style="color: #ffeb3b; font-weight: bold; text-decoration: underline;">Try Server 2</a>`, 'info');
         }, 1000);
 
     } catch (error) {
-        // If the ping fails completely, open the fallback automatically
         console.warn("Primary download server is unreachable, switching to fallback.", error);
 
         showToast("Primary server down. Opening Fallback...", "success");
@@ -1559,39 +1370,33 @@ async function downloadContent() {
 }
 
 function restoreLastState() {
-    // 1. Hide Player
     document.getElementById('view-player').classList.remove('active');
     document.body.classList.remove('player-active');
-    hideAdBlockModal();
     document.getElementById('iframe-box').innerHTML = '';
 
-    // 2. Check if we had a search query
     if (navState.query) {
-        // If we were searching, restore the view AND the results
+
         if (navState.view === 'mobile-search') {
             router('mobile-search');
             performLiveSearch(navState.query);
         } else {
-            // Desktop/Standard search (lives in 'movies' view)
+
             router('movies');
-            navState.query = navState.query; // Ensure query persists
+            navState.query = navState.query;
             performLiveSearch(navState.query);
         }
     } else {
-        // 3. No search? Just go back to the previous page (Home, Anime, TV, etc.)
+
         router(navState.view || 'home');
     }
 }
 
-// --- SIDEBAR TOGGLE LOGIC ---
 function toggleSidebar() {
     const sidebar = document.getElementById('sidebar');
     const icon = document.getElementById('toggle-icon');
 
-    // Toggle the 'collapsed' class
     sidebar.classList.toggle('collapsed');
 
-    // Change the arrow icon direction
     if (sidebar.classList.contains('collapsed')) {
         icon.classList.remove('fa-chevron-left');
         icon.classList.add('fa-chevron-right');
@@ -1613,17 +1418,14 @@ if ('serviceWorker' in navigator) {
     });
 }
 
-// Online/Offline Detection Logic
 const statusToast = document.getElementById('connection-status');
 
 function showConnectionStatus(message, isOnline) {
     if (!statusToast) return;
 
-    // Set the text and update classes
     statusToast.textContent = message;
     statusToast.className = `connection-toast show ${isOnline ? 'toast-online' : 'toast-offline'}`;
 
-    // If we are back online, hide the message after 3 seconds
     if (isOnline) {
         setTimeout(() => {
             statusToast.classList.remove('show');
@@ -1631,17 +1433,14 @@ function showConnectionStatus(message, isOnline) {
     }
 }
 
-// Listen for the browser losing internet connection
 window.addEventListener('offline', () => {
     showConnectionStatus('You are offline. Showing cached movies.', false);
 });
 
-// Listen for the browser regaining internet connection
 window.addEventListener('online', () => {
     showConnectionStatus('Back online! Ready to stream new movies.', true);
 });
 
-// --- ROW SCROLL UTILITY ---
 function scrollRow(containerId, direction) {
     const el = document.getElementById(containerId);
     if (el) {
@@ -1650,7 +1449,6 @@ function scrollRow(containerId, direction) {
     }
 }
 
-// --- GLOBAL KEYBOARD SHORTCUTS ---
 window.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
         e.preventDefault();
@@ -1662,7 +1460,6 @@ window.addEventListener('keydown', (e) => {
     }
 });
 
-// --- EXPOSE TO HTML ---
 window.router = router;
 window.openPlayer = openPlayer;
 window.shareContent = shareContent;
@@ -1681,4 +1478,3 @@ window.handleSmartSearch = handleSmartSearch;
 window.downloadContent = downloadContent;
 window.toggleSidebar = toggleSidebar;
 window.scrollRow = scrollRow;
-

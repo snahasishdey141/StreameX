@@ -1,14 +1,7 @@
-/* ==========================================================================
-   StreameX — Professional Cinema Streaming Design System
-   Architecture: Dark Mode OLED / Glassmorphic Cinema UI
-   ========================================================================== */
-
-/* --- GOOGLE FONTS IMPORT --- */
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
-/* --- DESIGN SYSTEM TOKENS (OLED CINEMA DARK) --- */
 :root {
-    /* Color Palette */
+
     --bg-canvas: #07090e;
     --bg-surface: #0e121b;
     --bg-surface-elevated: #151b29;
@@ -16,59 +9,50 @@
     --bg-card-hover: rgba(24, 33, 54, 0.88);
     --sidebar-bg: rgba(10, 14, 23, 0.88);
     --navbar-bg: rgba(7, 9, 14, 0.82);
-    
-    /* Brand Accents */
+
     --accent: #e50914;
     --accent-hover: #ff1e27;
     --accent-gradient: linear-gradient(135deg, #ff1e42 0%, #d80027 100%);
     --accent-glow: rgba(229, 9, 20, 0.4);
     --accent-glow-subtle: rgba(229, 9, 20, 0.15);
-    
-    /* Functional Accents */
+
     --accent-emerald: #10b981;
     --accent-emerald-glow: rgba(16, 185, 129, 0.3);
     --accent-gold: #f59e0b;
     --accent-indigo: #6366f1;
     --accent-cyan: #06b6d4;
-    
-    /* Typography & Contrast Colors */
+
     --text-main: #f8fafc;
     --text-secondary: #cbd5e1;
     --text-muted: #8e9bb0;
     --text-subtle: #526078;
-    
-    /* Borders & Glass Dividers */
+
     --border-color: rgba(255, 255, 255, 0.08);
     --border-hover: rgba(255, 255, 255, 0.18);
     --border-accent: rgba(229, 9, 20, 0.5);
     --input-bg: rgba(255, 255, 255, 0.05);
     --input-bg-focus: rgba(255, 255, 255, 0.08);
 
-    /* Typography Families */
     --font-display: 'Outfit', sans-serif;
     --font-body: 'Plus Jakarta Sans', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
 
-    /* Shadows & Glows */
     --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
     --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.5);
     --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.7);
     --shadow-glow: 0 0 30px var(--accent-glow);
 
-    /* Radii */
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 18px;
     --radius-xl: 24px;
     --radius-pill: 9999px;
 
-    /* Layout Dimensions */
     --nav-width: 250px;
     --nav-width-collapsed: 80px;
     --header-height: 76px;
 }
 
-/* Light Mode Overrides */
 body.light-mode {
     --bg-canvas: #f8fafc;
     --bg-surface: #ffffff;
@@ -90,7 +74,6 @@ body.light-mode {
     --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.12);
 }
 
-/* --- GLOBAL RESET & BASE STYLES --- */
 *, *::before, *::after {
     box-sizing: border-box;
     margin: 0;
@@ -116,7 +99,6 @@ body {
     position: relative;
 }
 
-/* Subtle background ambient cinema light */
 body::before {
     content: '';
     position: fixed;
@@ -129,7 +111,6 @@ body::before {
     z-index: 0;
 }
 
-/* Premium Scrollbars */
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -148,7 +129,6 @@ body::before {
     background: rgba(255, 255, 255, 0.25);
 }
 
-/* Typography Headings */
 h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
     font-weight: 700;
@@ -156,7 +136,6 @@ h1, h2, h3, h4, h5, h6 {
     color: var(--text-main);
 }
 
-/* --- MASTER SIDEBAR COMPONENT --- */
 .sidebar {
     width: var(--nav-width);
     background-color: var(--sidebar-bg);
@@ -172,10 +151,9 @@ h1, h2, h3, h4, h5, h6 {
     z-index: 90;
     transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     box-shadow: 4px 0 30px rgba(0, 0, 0, 0.4);
-    overflow: visible; /* Never clip the collapse toggle button! */
+    overflow: visible;
 }
 
-/* Internal Scrollable Navigation Area */
 .sidebar-scroll {
     width: 100%;
     height: 100%;
@@ -187,7 +165,6 @@ h1, h2, h3, h4, h5, h6 {
     gap: 8px;
 }
 
-/* Brand Logo */
 .logo {
     display: flex;
     align-items: center;
@@ -212,7 +189,6 @@ h1, h2, h3, h4, h5, h6 {
     transform: scale(1.06) rotate(-3deg);
 }
 
-/* Brand Logo Text */
 .logo .nav-text {
     font-family: var(--font-display);
     font-weight: 800;
@@ -243,7 +219,6 @@ body.light-mode .logo .nav-text {
     box-shadow: 0 2px 8px var(--accent-glow);
 }
 
-/* Sidebar Collapse Toggle Button - Centered on vertical border */
 .sidebar-toggle {
     position: absolute;
     right: -15px;
@@ -284,7 +259,6 @@ body.light-mode .logo .nav-text {
     line-height: 1;
 }
 
-/* Nav Groups & Labels */
 .nav-group {
     display: flex;
     flex-direction: column;
@@ -302,7 +276,6 @@ body.light-mode .logo .nav-text {
     padding: 8px 12px 4px;
 }
 
-/* Navigation Items */
 .nav-item {
     display: flex;
     align-items: center;
@@ -319,7 +292,6 @@ body.light-mode .logo .nav-text {
     position: relative;
 }
 
-/* Normal Nav Item Text */
 .nav-item .nav-text {
     font-family: var(--font-body);
     font-weight: 500;
@@ -355,7 +327,6 @@ body.light-mode .logo .nav-text {
     transform: scale(1.08);
 }
 
-/* Active Nav State */
 .nav-item.active {
     background: linear-gradient(90deg, rgba(229, 9, 20, 0.18) 0%, rgba(229, 9, 20, 0.04) 100%);
     color: #ffffff;
@@ -383,7 +354,6 @@ body.light-mode .logo .nav-text {
     color: var(--accent);
 }
 
-/* Pulsing Status Dot (Download App) */
 .live-pulse-dot {
     display: inline-block;
     width: 7px;
@@ -400,7 +370,6 @@ body.light-mode .logo .nav-text {
     50% { opacity: 0.5; transform: scale(0.85); }
 }
 
-/* Collapsed Sidebar Styles */
 .sidebar.collapsed {
     width: var(--nav-width-collapsed);
     padding: 0;
@@ -441,7 +410,6 @@ body.light-mode .logo .nav-text {
     right: -15px;
 }
 
-/* --- MAIN CONTENT CONTAINER --- */
 .main-content {
     flex: 1;
     height: 100dvh;
@@ -453,7 +421,6 @@ body.light-mode .logo .nav-text {
     z-index: 10;
 }
 
-/* --- TOP HEADER & SEARCH BAR COMPONENT --- */
 .top-header {
     position: sticky;
     top: 0;
@@ -470,7 +437,6 @@ body.light-mode .logo .nav-text {
     gap: 20px;
 }
 
-/* Modern Search Container */
 .search-container {
     position: relative;
     flex: 1;
@@ -517,7 +483,6 @@ body.light-mode .logo .nav-text {
     color: var(--accent);
 }
 
-/* Shortcut badge in search bar */
 .search-shortcut {
     position: absolute;
     right: 14px;
@@ -534,7 +499,6 @@ body.light-mode .logo .nav-text {
     pointer-events: none;
 }
 
-/* Quick Filter Pills in Top Header */
 .header-actions {
     display: flex;
     align-items: center;
@@ -578,7 +542,6 @@ body.light-mode .logo .nav-text {
     color: #ffffff;
 }
 
-/* --- BUTTONS & PILLS --- */
 .btn {
     padding: 12px 26px;
     border-radius: var(--radius-pill);
@@ -629,7 +592,6 @@ body.light-mode .logo .nav-text {
     color: #ffffff;
 }
 
-/* --- HERO SLIDER SPOTLIGHT COMPONENT --- */
 .slider-container {
     width: 100%;
     height: 480px;
@@ -665,7 +627,6 @@ body.light-mode .logo .nav-text {
     transform: scale(1);
 }
 
-/* Multi-directional Cinema Lighting Gradient Overlays */
 .slide::before {
     content: '';
     position: absolute;
@@ -691,7 +652,6 @@ body.light-mode .logo .nav-text {
     transition-delay: 0.25s;
 }
 
-/* Hero Spotlight Badges */
 .hero-badges-row {
     display: flex;
     align-items: center;
@@ -740,7 +700,6 @@ body.light-mode .logo .nav-text {
     border-radius: var(--radius-pill);
 }
 
-/* Hero Title & Description */
 .hero-title {
     font-size: 46px;
     font-weight: 800;
@@ -770,7 +729,6 @@ body.light-mode .logo .nav-text {
     gap: 14px;
 }
 
-/* Slide Indicator Dots */
 .hero-dots {
     position: absolute;
     right: 40px;
@@ -796,7 +754,6 @@ body.light-mode .logo .nav-text {
     box-shadow: 0 0 10px var(--accent-glow);
 }
 
-/* --- SECTION HEADERS & CONTROLS --- */
 .section-header {
     display: flex;
     justify-content: space-between;
@@ -863,14 +820,12 @@ body.light-mode .logo .nav-text {
     transform: scale(1.1);
 }
 
-/* --- MEDIA GRID & CARDS SYSTEM --- */
 .media-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 20px;
 }
 
-/* Home Horizontal Scrolling Rails (Desktop & Mobile) */
 #view-home .media-grid {
     display: flex;
     overflow-x: auto;
@@ -892,7 +847,6 @@ body.light-mode .logo .nav-text {
     scroll-snap-align: start;
 }
 
-/* Media Card Presentation */
 .media-card {
     cursor: pointer;
     position: relative;
@@ -909,7 +863,6 @@ body.light-mode .logo .nav-text {
     z-index: 10;
 }
 
-/* Poster Frame - strictly locked to 2:3 vertical ratio */
 .poster {
     width: 100%;
     aspect-ratio: 2 / 3;
@@ -943,7 +896,6 @@ body.light-mode .logo .nav-text {
     transform: scale(1.08);
 }
 
-/* Floating Badges */
 .card-rating {
     position: absolute;
     top: 8px;
@@ -988,7 +940,6 @@ body.light-mode .logo .nav-text {
     z-index: 2;
 }
 
-/* Hover Overlay with Glass Play Circle */
 .hover-overlay {
     position: absolute;
     inset: 0;
@@ -1028,7 +979,6 @@ body.light-mode .logo .nav-text {
     transform: scale(1.1);
 }
 
-/* Media Titles & Subtext */
 .media-title {
     font-family: var(--font-display);
     font-size: 13.5px;
@@ -1058,7 +1008,6 @@ body.light-mode .logo .nav-text {
     gap: 6px;
 }
 
-/* --- THEATER VIDEO PLAYER PAGE --- */
 #view-player {
     animation: fadeIn 0.35s ease;
 }
@@ -1098,7 +1047,6 @@ body.light-mode .logo .nav-text {
     min-width: 0;
 }
 
-/* Theater Video Frame & Ambient Glow */
 .video-wrapper {
     position: relative;
     padding-bottom: 56.25%;
@@ -1119,7 +1067,6 @@ body.light-mode .logo .nav-text {
     border: 0;
 }
 
-/* Server Controls Component */
 .server-controls {
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
@@ -1201,7 +1148,6 @@ body.light-mode .logo .nav-text {
     color: #ffffff;
 }
 
-/* Episode Panel (Right Column) */
 .player-right {
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
@@ -1290,7 +1236,6 @@ body.light-mode .logo .nav-text {
     padding: 12px;
 }
 
-/* Episode Item (List View) */
 .ep-item {
     display: flex;
     gap: 12px;
@@ -1348,7 +1293,6 @@ body.light-mode .logo .nav-text {
     text-overflow: ellipsis;
 }
 
-/* Episode Grid View */
 .ep-container.grid-view .ep-item {
     display: flex;
     gap: 14px;
@@ -1377,7 +1321,6 @@ body.light-mode .logo .nav-text {
     opacity: 1;
 }
 
-/* Movie & TV Details Card */
 .movie-sidebar,
 .tv-details-card {
     background: var(--bg-surface);
@@ -1531,7 +1474,6 @@ body.light-mode .logo .nav-text {
     padding-top: 18px;
 }
 
-/* --- AD PLACEMENTS --- */
 .ad-slot-native {
     margin: 28px 0 12px;
     width: 100%;
@@ -1571,102 +1513,11 @@ body.light-mode .logo .nav-text {
     }
 }
 
-/* Hide any injected floating Social Bar overlays while watching in theater player */
-body.player-active > div:not(#mobile-menu-overlay):not(#connection-status):not(.toast-container):not(#android-app-banner):not(#adblock-modal):not(#adblock-bait),
+body.player-active > div:not(#mobile-menu-overlay):not(#connection-status):not(.toast-container):not(#android-app-banner),
 body.player-active > iframe {
     display: none !important;
 }
 
-/* --- ADBLOCK DETECTION MODAL --- */
-.adblock-modal-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 9500;
-    background: rgba(7, 9, 14, 0.85);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-}
-
-.adblock-modal-overlay.active {
-    display: flex;
-    animation: fadeIn 0.25s ease;
-}
-
-.adblock-modal-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-xl);
-    padding: 32px 28px;
-    max-width: 440px;
-    width: 100%;
-    text-align: center;
-    box-shadow: var(--shadow-lg);
-}
-
-.adblock-modal-icon {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    margin: 0 auto 18px;
-    background: rgba(245, 158, 11, 0.14);
-    border: 1px solid rgba(245, 158, 11, 0.35);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
-    color: var(--accent-gold);
-}
-
-.adblock-modal-card h2 {
-    font-size: 22px;
-    font-weight: 800;
-    margin-bottom: 10px;
-    color: var(--text-main);
-}
-
-.adblock-modal-card p {
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--text-secondary);
-    margin-bottom: 24px;
-}
-
-.adblock-modal-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.adblock-modal-actions .btn {
-    width: 100%;
-    justify-content: center;
-}
-
-.adblock-paused-msg {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    background: #07090e;
-    color: var(--text-muted);
-    font-size: 13.5px;
-    text-align: center;
-    padding: 20px;
-}
-
-.adblock-paused-msg i {
-    font-size: 28px;
-    color: var(--accent-gold);
-}
-
-/* --- SETTINGS PAGE (BENTO GRID DESIGN) --- */
 .settings-card {
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
@@ -1719,7 +1570,6 @@ body.player-active > iframe {
     color: var(--text-main);
 }
 
-/* --- LEGAL / DMCA PAGES --- */
 .legal-header {
     background: linear-gradient(135deg, rgba(22, 28, 42, 0.8) 0%, rgba(14, 18, 27, 0.9) 100%);
     border: 1px solid var(--border-color);
@@ -1809,7 +1659,6 @@ body.player-active > iframe {
     font-size: 12px;
 }
 
-/* --- SKELETON LOADERS --- */
 .skeleton {
     background: linear-gradient(90deg, #121622 25%, #1d2334 50%, #121622 75%);
     background-size: 200% 100%;
@@ -1847,7 +1696,6 @@ body.player-active > iframe {
     100% { background-position: -200% 0; }
 }
 
-/* --- TOAST NOTIFICATIONS --- */
 .toast-container {
     position: fixed;
     top: 24px;
@@ -1888,7 +1736,6 @@ body.player-active > iframe {
     to { opacity: 0; transform: translateY(-10px); }
 }
 
-/* Connection Status Toast */
 .connection-toast {
     position: fixed;
     bottom: 30px;
@@ -1921,7 +1768,6 @@ body.player-active > iframe {
     background-color: var(--accent-emerald);
 }
 
-/* Page Views Toggle */
 .page-view {
     display: none;
     animation: fadeIn 0.35s ease;
@@ -1936,7 +1782,6 @@ body.player-active > iframe {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* Screen reader only */
 .sr-only {
     position: absolute;
     width: 1px;
@@ -1948,12 +1793,10 @@ body.player-active > iframe {
     border: 0;
 }
 
-/* --- COMPREHENSIVE LIGHT MODE OVERRIDES --- */
 body.light-mode::before {
     display: none;
 }
 
-/* Sidebar in Light Mode */
 body.light-mode .sidebar {
     background-color: #ffffff;
     border-right-color: rgba(0, 0, 0, 0.08);
@@ -2022,7 +1865,6 @@ body.light-mode .sidebar-toggle:hover {
     border-color: var(--accent);
 }
 
-/* Top Header & Search in Light Mode */
 body.light-mode .top-header {
     background: rgba(255, 255, 255, 0.94);
     border-bottom-color: rgba(0, 0, 0, 0.08);
@@ -2078,7 +1920,6 @@ body.light-mode .btn-header-download:hover {
     color: #047857;
 }
 
-/* Section Titles, Skeletons & Cards in Light Mode */
 body.light-mode .section-title {
     color: #0f172a;
 }
@@ -2113,7 +1954,6 @@ body.light-mode .skeleton {
     background-size: 200% 100%;
 }
 
-/* Video Player in Light Mode */
 body.light-mode .back-btn-player {
     background: #f1f5f9;
     border-color: rgba(0, 0, 0, 0.08);
@@ -2252,7 +2092,6 @@ body.light-mode .s-btn-gray:hover {
     color: #0f172a;
 }
 
-/* Settings & Legal in Light Mode */
 body.light-mode .settings-card {
     background: #ffffff;
     border-color: rgba(0, 0, 0, 0.08);
@@ -2366,14 +2205,12 @@ body.light-mode #search-title {
     color: #0f172a;
 }
 
-/* --- MOBILE SPECIFIC STYLES & MEDIA QUERIES --- */
 .bottom-nav,
 .mobile-menu,
 #mobile-download-btn {
     display: none;
 }
 
-/* RESPONSIVE: TABLET & DESKTOP MEDIUM (max-width: 1024px) */
 @media (max-width: 1024px) {
     .main-content {
         padding: 0 24px 60px 24px;
@@ -2425,14 +2262,12 @@ body.light-mode #search-title {
     }
 }
 
-/* RESPONSIVE: MOBILE PHONES (max-width: 768px) */
 @media (max-width: 768px) {
-    /* Hide desktop sidebar and top header desktop elements */
+
     .sidebar {
         display: none !important;
     }
 
-    /* Hide top search header on mobile (handled by mobile bottom navigation) */
     .top-header {
         display: none !important;
     }
@@ -2451,7 +2286,6 @@ body.light-mode #search-title {
         padding-bottom: 40px;
     }
 
-    /* Minimal Hero Badges on Mobile */
     .hero-badges-row {
         gap: 6px;
         margin-bottom: 8px;
@@ -2463,7 +2297,6 @@ body.light-mode #search-title {
         padding: 2px 8px;
     }
 
-    /* Hero Slider on Mobile */
     .slider-container {
         height: 260px;
         border-radius: var(--radius-lg);
@@ -2492,7 +2325,6 @@ body.light-mode #search-title {
         display: none;
     }
 
-    /* Media Rails on Mobile */
     #view-home .media-grid .media-card {
         min-width: 120px;
         width: 120px;
@@ -2514,7 +2346,6 @@ body.light-mode #search-title {
         gap: 10px;
     }
 
-    /* You May Also Like Recommendations: 4 in a row on mobile */
     #player-recommendations {
         display: grid !important;
         grid-template-columns: repeat(4, 1fr) !important;
@@ -2586,7 +2417,6 @@ body.light-mode #search-title {
         white-space: nowrap;
     }
 
-    /* Mobile Bottom Navigation Bar (Frosted Glass) */
     .bottom-nav {
         display: flex;
         justify-content: space-around;
@@ -2627,7 +2457,6 @@ body.light-mode #search-title {
         font-weight: 700;
     }
 
-    /* Mobile Menu Drawer */
     .mobile-menu {
         display: none;
         position: fixed;
